@@ -8,7 +8,7 @@
         "hostUid": { "type": "string", "description": "Firebase Auth UID of the room host (Player 1)." },
         "hostName": { "type": "string", "description": "Display nickname of the host (max 24 chars)." },
         "status": { "type": "string", "enum": ["lobby", "playing", "closed"] },
-        "activeGame": { "type": "string", "enum": ["", "ek", "uno"] },
+        "activeGame": { "type": "string", "enum": ["", "ek", "uno", "unonomercy", "coup", "loveletter", "ludo"] },
         "seatUids": { "type": "array", "items": { "type": "string" }, "description": "Unique UIDs of seated players (1..4)." },
         "players": { "type": "object", "description": "Map of uid -> { playerId, name }." },
         "createdAt": { "type": "string", "format": "date-time" },

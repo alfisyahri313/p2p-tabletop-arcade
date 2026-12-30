@@ -197,7 +197,7 @@ export async function fbKickGuestFromRoom(roomCode, guestUid, playerId) {
   }
 }
 
-export async function fbCloseAndDeleteRoom(roomCode, seatedPlayerIds = []) {
+export async function fbCloseAndDeleteRoom(roomCode) {
   if (!db || !auth || !auth.currentUser || !roomCode) return;
   try {
     await updateDoc(makeRoomRef(roomCode), {
@@ -208,12 +208,18 @@ export async function fbCloseAndDeleteRoom(roomCode, seatedPlayerIds = []) {
   } catch (e) {}
 
   await Promise.allSettled(
-    seatedPlayerIds.map((pid) => deleteDoc(makeStateRef(roomCode, pid)))
+    ['p2', 'p3', 'p4'].map((pid) => deleteDoc(makeStateRef(roomCode, pid)))
   );
   await deleteDoc(makeRoomRef(roomCode)).catch(() => {});
 }
 
 export function fbSubscribeHostRoom(roomCode, { onRoomData, onGuestAction, onError }) {
+  const hostUid = auth && auth.currentUser ? auth.currentUser.uid : '';
+  if (!db || !hostUid) {
+    if (onError) onError(new Error('Host auth not resolved before subscribing.'));
+    return () => {};
+  }
+
   const unsubRoom = onSnapshot(
     makeRoomRef(roomCode),
     (snap) => {
@@ -229,7 +235,6 @@ export function fbSubscribeHostRoom(roomCode, { onRoomData, onGuestAction, onErr
     }
   );
 
-  const hostUid = auth && auth.currentUser ? auth.currentUser.uid : '';
   const actionsQuery = query(makeActionsCol(roomCode), where('hostUid', '==', hostUid));
 
   const unsubActions = onSnapshot(
@@ -386,6 +391,12 @@ export async function fbLeaveRoom(roomCode) {
 }
 
 export function fbSubscribeGuestRoom(roomCode, playerId, { onRoomData, onStateMessage, onError }) {
+  const myUid = auth && auth.currentUser ? auth.currentUser.uid : '';
+  if (!db || !myUid) {
+    if (onError) onError(new Error('Guest auth not resolved before subscribing.'));
+    return () => {};
+  }
+
   let lastSeq = -1;
 
   const unsubRoom = onSnapshot(
@@ -403,25 +414,32 @@ export function fbSubscribeGuestRoom(roomCode, playerId, { onRoomData, onStateMe
     }
   );
 
+  const statesQuery = query(
+    collection(db, 'rooms', roomCode, 'states'),
+    where('recipientUid', '==', myUid)
+  );
+
   const unsubState = onSnapshot(
-    makeStateRef(roomCode, playerId),
+    statesQuery,
     (snap) => {
-      if (!snap.exists()) return;
-      const data = snap.data();
-      if (!data || !data.payloadJson) return;
-      if (typeof data.seq === 'number' && data.seq <= lastSeq) return;
-      if (typeof data.seq === 'number') lastSeq = data.seq;
-      try {
-        const msg = JSON.parse(data.payloadJson);
-        onStateMessage(msg);
-      } catch (e) {
-        console.error('Bad state JSON', e);
-      }
+      snap.docChanges().forEach((change) => {
+        if (change.type === 'removed') return;
+        const d = change.doc;
+        if (d.id !== playerId) return;
+        const data = d.data();
+        if (!data || !data.payloadJson) return;
+        if (typeof data.seq === 'number' && data.seq <= lastSeq) return;
+        if (typeof data.seq === 'number') lastSeq = data.seq;
+        try {
+          const msg = JSON.parse(data.payloadJson);
+          onStateMessage(msg);
+        } catch (e) {
+          console.error('Bad state JSON', e);
+        }
+      });
     },
     (err) => {
-      // Newly joined guests may briefly wait before host writes states/{playerId}
-      if (err && err.code === 'permission-denied') return;
-      logFirestoreError(err, 'get', `rooms/${roomCode}/states/${playerId}`);
+      logFirestoreError(err, 'list', `rooms/${roomCode}/states`);
       if (onError) onError(err);
     }
   );

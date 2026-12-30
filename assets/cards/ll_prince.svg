@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" role="img" aria-label="Love Letter Prince plumed cap and signet ring">
+  <defs><radialGradient id="bg" cx="50%" cy="46%" r="65%"><stop offset="0%" stop-color="#EEF4FF"/><stop offset="68%" stop-color="#CEDDFB"/><stop offset="100%" stop-color="#A8C0F0"/></radialGradient></defs>
+  <rect width="240" height="200" fill="url(#bg)"/>
+  <g stroke="#3B1E0D" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- feather plume -->
+    <path d="M150 96 Q178 38 206 34 Q198 76 160 104 Z" fill="#FFFDF5"/>
+    <path d="M152 94 Q182 54 202 38" fill="none" stroke="#3B82F6" stroke-width="3"/>
+    <!-- royal velvet cap -->
+    <path d="M46 116 Q72 62 124 66 Q168 68 178 112 Q112 128 46 116z" fill="#2563EB"/>
+    <path d="M44 114 Q112 132 182 110 Q186 126 176 132 Q112 146 48 132 Q38 126 44 114z" fill="#F4C14B"/>
+    <circle cx="152" cy="108" r="9" fill="#B82924" stroke-width="3"/>
+    <!-- signet ring -->
+    <ellipse cx="120" cy="166" rx="22" ry="14" fill="none" stroke="#D49422" stroke-width="8"/>
+    <ellipse cx="120" cy="166" rx="22" ry="14" fill="none" stroke="#3B1E0D" stroke-width="2.5"/>
+    <circle cx="120" cy="152" r="7" fill="#60A5FA"/>
+  </g>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" role="img" aria-label="Love Letter Baron balance scale and dueling blade">
+  <defs><radialGradient id="bg" cx="50%" cy="46%" r="65%"><stop offset="0%" stop-color="#F6F0EC"/><stop offset="68%" stop-color="#E4D2C7"/><stop offset="100%" stop-color="#CFB4A4"/></radialGradient></defs>
+  <rect width="240" height="200" fill="url(#bg)"/>
+  <g stroke="#3B1E0D" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M120 162 V48" stroke="#9A6030" stroke-width="6"/>
+    <ellipse cx="120" cy="166" rx="34" ry="10" fill="#C9923C"/>
+    <circle cx="120" cy="44" r="9" fill="#F7C95C"/>
+    <line x1="56" y1="68" x2="184" y2="56" stroke="#C9923C" stroke-width="6"/>
+    <!-- left pan -->
+    <path d="M56 68 L36 118 M56 68 L76 118" stroke="#7A4824" stroke-width="2.5"/>
+    <path d="M30 118 Q56 138 82 118 Z" fill="#F2C864"/>
+    <!-- right pan -->
+    <path d="M184 56 L164 106 M184 56 L204 106" stroke="#7A4824" stroke-width="2.5"/>
+    <path d="M158 106 Q184 126 210 106 Z" fill="#F2C864"/>
+    <!-- subtle dueling sword diagonal -->
+    <g transform="translate(120 112) rotate(-42)" opacity="0.9">
+      <path d="M-8 0 L68 -2 L76 4 L68 10 L-8 8 Z" fill="#E2E8F0"/>
+      <rect x="-14" y="-12" width="7" height="32" rx="3" fill="#C9923C"/>
+      <rect x="-34" y="0" width="20" height="9" rx="3" fill="#7D2121"/>
+    </g>
+  </g>
+</svg>

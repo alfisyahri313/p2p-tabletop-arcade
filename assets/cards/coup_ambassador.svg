@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" role="img" aria-label="Coup Ambassador scrolls and quill">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="46%" r="65%">
+      <stop offset="0%" stop-color="#EEF9F3"/><stop offset="65%" stop-color="#CBEAD8"/><stop offset="100%" stop-color="#A6D5BA"/>
+    </radialGradient>
+  </defs>
+  <rect width="240" height="200" fill="url(#bg)"/>
+  <!-- ornate twin scrolls -->
+  <g stroke="#3B1E0D" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="translate(106 116) rotate(-14)">
+      <rect x="-46" y="-58" width="92" height="116" rx="6" fill="#FFF7DF"/>
+      <rect x="-52" y="-66" width="104" height="14" rx="7" fill="#D9A16B"/>
+      <rect x="-52" y="52" width="104" height="14" rx="7" fill="#D9A16B"/>
+      <path d="M-28 -30h56M-28 -12h56M-28 6h44M-28 24h36" stroke="#9A6A42" stroke-width="3.5"/>
+    </g>
+    <!-- red wax seal -->
+    <circle cx="116" cy="142" r="16" fill="#B82924"/>
+    <circle cx="116" cy="142" r="10" fill="none" stroke="#FCA5A5" stroke-width="2"/>
+  </g>
+  <!-- gilded quill pen -->
+  <g transform="translate(160 88) rotate(24)" stroke="#3B1E0D" stroke-width="3.8" stroke-linejoin="round">
+    <path d="M0 78 L-4 46 Q-22 6 0 -58 Q22 -14 8 46 Z" fill="#FFFDF5"/>
+    <path d="M0 78 Q0 12 0 -54" fill="none" stroke="#C9923C" stroke-width="3"/>
+    <path d="M-12 -18 Q0 -6 12 -18M-15 6 Q0 16 14 6" fill="none" stroke="#14745E" stroke-width="2.5"/>
+  </g>
+</svg>

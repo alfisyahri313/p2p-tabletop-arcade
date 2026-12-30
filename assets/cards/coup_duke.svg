@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" role="img" aria-label="Coup Duke crown and coin purse">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="46%" r="65%">
+      <stop offset="0%" stop-color="#F6EFFF"/><stop offset="68%" stop-color="#E1CFF5"/><stop offset="100%" stop-color="#C8ADE8"/>
+    </radialGradient>
+  </defs>
+  <rect width="240" height="200" fill="url(#bg)"/>
+  <circle cx="52" cy="48" r="30" fill="#FFFFFF" opacity="0.4"/>
+  <path d="M196 42l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#F7C95C" stroke="#3B1E0D" stroke-width="1.8"/>
+  <!-- velvet coin purse -->
+  <g stroke="#3B1E0D" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M148 118 Q178 122 184 156 Q186 178 156 180 Q126 178 130 156 Q134 128 148 118z" fill="#7E3F8F"/>
+    <path d="M144 120 L138 106 L154 112 L166 105 L162 120z" fill="#9B59B6"/>
+    <path d="M140 124 Q156 130 172 124" fill="none" stroke="#F7C95C" stroke-width="3.5"/>
+  </g>
+  <!-- gold coins -->
+  <g stroke="#3B1E0D" stroke-width="3">
+    <ellipse cx="118" cy="168" rx="18" ry="8" fill="#E8AE38"/>
+    <ellipse cx="118" cy="161" rx="18" ry="8" fill="#FBD36B"/>
+    <ellipse cx="94" cy="173" rx="16" ry="7" fill="#E8AE38"/>
+    <ellipse cx="94" cy="167" rx="16" ry="7" fill="#FBD36B"/>
+  </g>
+  <!-- gilded royal crown -->
+  <g stroke="#3B1E0D" stroke-width="4.5" stroke-linejoin="round">
+    <path d="M46 132 L38 72 L78 96 L106 50 L134 96 L172 72 L160 132 Q104 148 46 132z" fill="#F4C14B"/>
+    <path d="M52 120 Q104 134 154 120 L158 132 Q104 148 48 132z" fill="#D49422"/>
+    <circle cx="38" cy="70" r="6" fill="#FBE18D"/>
+    <circle cx="106" cy="48" r="7" fill="#FBE18D"/>
+    <circle cx="172" cy="70" r="6" fill="#FBE18D"/>
+    <ellipse cx="104" cy="108" rx="9" ry="12" fill="#B82924" stroke-width="3"/>
+    <circle cx="70" cy="112" r="5.5" fill="#20967B" stroke-width="2.6"/>
+    <circle cx="138" cy="112" r="5.5" fill="#20967B" stroke-width="2.6"/>
+  </g>
+</svg>

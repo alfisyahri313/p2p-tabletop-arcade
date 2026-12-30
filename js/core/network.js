@@ -70,7 +70,7 @@ export function buildInviteUrl(rawCode) {
 
 export const netState = {
   mode: null, // 'host' | 'guest' | 'solo'
-  activeGame: null, // null | 'ek' | 'uno'
+  activeGame: null, // null | 'ek' | 'uno' | 'unonomercy' | 'coup' | 'loveletter' | 'ludo'
   localPlayerId: 'p1',
   localName: 'Player 1',
   room: {
@@ -171,10 +171,6 @@ export function hostCloseRoom() {
     netState.room.unsub = null;
   }
 
-  const seatedPids = netState.guestSlots
-    .filter((s) => s.transport === 'firebase' && s.status === 'connected')
-    .map((s) => s.playerId);
-
   const oldCode = netState.room.code;
 
   netState.guestSlots.forEach((slot) => {
@@ -190,7 +186,7 @@ export function hostCloseRoom() {
   netState.room.stateSeq = { p2: 0, p3: 0, p4: 0 };
 
   if (oldCode) {
-    fbCloseAndDeleteRoom(oldCode, seatedPids).catch(() => {});
+    fbCloseAndDeleteRoom(oldCode).catch(() => {});
   }
 }
 

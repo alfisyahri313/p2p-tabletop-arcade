@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" role="img" aria-label="Love Letter Princess tiara and wax-sealed letter">
+  <defs><radialGradient id="bg" cx="50%" cy="46%" r="65%"><stop offset="0%" stop-color="#FFF0F4"/><stop offset="68%" stop-color="#F9CEDB"/><stop offset="100%" stop-color="#EBA9BF"/></radialGradient></defs>
+  <rect width="240" height="200" fill="url(#bg)"/>
+  <path d="M52 54l3 7 7 3-7 3-3 7-3-7-7-3 7-3zM192 50l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#F7C95C" stroke="#3B1E0D" stroke-width="1.6"/>
+  <g stroke="#3B1E0D" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- sealed cream royal envelope -->
+    <g transform="translate(120 128) rotate(-6)">
+      <rect x="-58" y="-36" width="116" height="72" rx="8" fill="#FFF8E6"/>
+      <path d="M-58 -36 L0 8 L58 -36" fill="#F3E3BF"/>
+      <circle cx="0" cy="6" r="15" fill="#B82924"/>
+      <path d="M0 12c-6-5-7-10-4-12 2-1.5 4 0 4 2 0-2 2-3.5 4-2 3 2 2 7-4 12z" fill="#FCA5A5" stroke="none"/>
+    </g>
+    <!-- delicate tiara resting above -->
+    <path d="M72 78 L80 48 L100 66 L120 30 L140 66 L160 48 L168 78 Q120 90 72 78z" fill="#F7C95C"/>
+    <circle cx="120" cy="28" r="6" fill="#FFFDF5"/>
+    <path d="M120 52l5 10-5 10-5-10z" fill="#E11D48" stroke-width="2.5"/>
+  </g>
+</svg>

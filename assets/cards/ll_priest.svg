@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" role="img" aria-label="Love Letter Priest glowing lantern and scroll">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="46%" r="65%"><stop offset="0%" stop-color="#FFF9EB"/><stop offset="68%" stop-color="#F7E5C4"/><stop offset="100%" stop-color="#E7CCA0"/></radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#FFF7B2"/><stop offset="100%" stop-color="#FFF7B2" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="240" height="200" fill="url(#bg)"/>
+  <circle cx="120" cy="108" r="64" fill="url(#glow)"/>
+  <g stroke="#3B1E0D" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M100 50 Q120 26 140 50" fill="none" stroke="#C9923C" stroke-width="4.5"/>
+    <path d="M84 68 H156 L146 52 H94 Z" fill="#C9923C"/>
+    <rect x="86" y="68" width="68" height="82" rx="8" fill="#FEF3C7"/>
+    <rect x="96" y="78" width="48" height="62" rx="5" fill="#FFFDF5" stroke="#D4A64E" stroke-width="3"/>
+    <path d="M120 124 Q106 106 120 88 Q134 106 120 124z" fill="#F59E0B" stroke="#B45309" stroke-width="2.5"/>
+    <path d="M120 120 Q114 110 120 100 Q126 110 120 120z" fill="#FEF08A" stroke="none"/>
+    <rect x="78" y="150" width="84" height="16" rx="6" fill="#C9923C"/>
+  </g>
+  <path d="M56 76l3 7 7 3-7 3-3 7-3-7-7-3 7-3zM186 64l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" fill="#F7C95C" stroke="#3B1E0D" stroke-width="1.6"/>
+</svg>

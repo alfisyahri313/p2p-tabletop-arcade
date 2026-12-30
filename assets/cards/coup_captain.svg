@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" role="img" aria-label="Coup Captain hat and crossed cutlass">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="46%" r="65%">
+      <stop offset="0%" stop-color="#EEF7FF"/><stop offset="65%" stop-color="#CFE6FA"/><stop offset="100%" stop-color="#A8CBEF"/>
+    </radialGradient>
+  </defs>
+  <rect width="240" height="200" fill="url(#bg)"/>
+  <!-- subtle anchor emblem -->
+  <g stroke="#24548C" stroke-width="4" opacity="0.28" fill="none" stroke-linecap="round">
+    <circle cx="120" cy="112" r="10"/><line x1="120" y1="122" x2="120" y2="174"/>
+    <path d="M88 152 Q120 184 152 152"/>
+  </g>
+  <!-- crossed cutlasses -->
+  <g stroke="#3B1E0D" stroke-width="3.6" stroke-linejoin="round">
+    <g transform="translate(120 142) rotate(-26)">
+      <path d="M-56 0 Q0 -10 56 -2 Q16 12 -56 8z" fill="#E2E8F0"/>
+      <rect x="-78" y="-2" width="24" height="11" rx="3" fill="#7D411E"/>
+      <path d="M-54 -12 Q-46 4 -54 20" fill="none" stroke="#EAB308" stroke-width="4.5"/>
+    </g>
+    <g transform="translate(120 142) rotate(26) scale(-1 1)">
+      <path d="M-56 0 Q0 -10 56 -2 Q16 12 -56 8z" fill="#E2E8F0"/>
+      <rect x="-78" y="-2" width="24" height="11" rx="3" fill="#7D411E"/>
+      <path d="M-54 -12 Q-46 4 -54 20" fill="none" stroke="#EAB308" stroke-width="4.5"/>
+    </g>
+  </g>
+  <!-- captain tricorn hat -->
+  <g stroke="#3B1E0D" stroke-width="4.5" stroke-linejoin="round">
+    <path d="M36 106 Q120 26 204 106 Q160 118 120 114 Q80 118 36 106z" fill="#1F4A7E"/>
+    <path d="M46 102 Q120 42 194 102" fill="none" stroke="#F7C95C" stroke-width="5"/>
+    <circle cx="120" cy="84" r="10" fill="#B82924" stroke-width="3"/>
+    <path d="M120 84 l14 -16 l12 4 l-16 16z" fill="#FFFDF5" stroke-width="2.5"/>
+  </g>
+</svg>

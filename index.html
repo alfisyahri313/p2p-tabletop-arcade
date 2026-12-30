@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Tabletop Arcade — Exploding Kittens & UNO</title>
+  <title>Tabletop Arcade — 6 Classic Party Games</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -90,12 +90,11 @@
       </div>
     </header>
 
-    <!-- Centerpiece Interactive Decks Resting on the Wood Grain -->
+    <!-- Centerpiece Interactive Decks Resting on the Wood Grain (Cycles all 6 games) -->
     <main class="home-showcase-stage" aria-label="Featured Games on Table">
-      <!-- Deck 1: Exploding Kittens -->
-      <div id="home-deck-ek" class="home-deck-group is-featured flex flex-col items-center" data-select-featured="ek" role="button" tabindex="0" aria-label="Feature Exploding Kittens">
-        <button id="swap-bubble-ek" type="button" class="home-swap-bubble hidden" data-swap-to="ek">Swap Game</button>
-        <div class="home-deck-fan">
+      <!-- Featured Deck (Left) -->
+      <div id="home-deck-ek" class="home-deck-group is-featured flex flex-col items-center" data-select-featured="current" role="button" tabindex="0" aria-label="Featured Game">
+        <div id="home-featured-fan" class="home-deck-fan">
           <div class="showcase-mini-card showcase-ek-card-1">
             <div class="home-ek-card-head">Bomb</div>
             <div class="home-ek-card-art"><img src="./assets/cards/ek_bomb.jpg" alt="" draggable="false" /></div>
@@ -109,13 +108,13 @@
             <div class="home-ek-card-art"><img src="./assets/cards/ek_cat_taco.jpg" alt="" draggable="false" /></div>
           </div>
         </div>
-        <span class="home-deck-caption">Exploding Kittens</span>
+        <span id="home-featured-caption" class="home-deck-caption">Exploding Kittens</span>
       </div>
 
-      <!-- Deck 2: UNO Classic -->
-      <div id="home-deck-uno" class="home-deck-group is-secondary flex flex-col items-center" data-select-featured="uno" role="button" tabindex="0" aria-label="Feature UNO Classic">
-        <button id="swap-bubble-uno" type="button" class="home-swap-bubble" data-swap-to="uno">Swap Game</button>
-        <div class="home-deck-fan">
+      <!-- Next Deck (Right — Tap or hit Swap Game to cycle all 6!) -->
+      <div id="home-deck-uno" class="home-deck-group is-secondary flex flex-col items-center" data-select-featured="next" role="button" tabindex="0" aria-label="Next Game">
+        <button id="swap-bubble-uno" type="button" class="home-swap-bubble" data-swap-cycle="next">Swap Game</button>
+        <div id="home-next-fan" class="home-deck-fan">
           <div class="showcase-mini-card showcase-uno-card-1 card-red">
             <div class="uno-card-inner">
               <span class="absolute top-1 left-1.5 text-[10px] font-black text-white z-10">⇄</span>
@@ -136,11 +135,11 @@
             </div>
           </div>
         </div>
-        <span class="home-deck-caption">UNO Classic</span>
+        <span id="home-next-caption" class="home-deck-caption">UNO Classic</span>
       </div>
     </main>
 
-    <!-- Eagerly preload remaining EK card art so cards appear instantaneously -->
+    <!-- Eagerly preload card art & shelf SVGs so cards appear instantaneously -->
     <div class="hidden" aria-hidden="true">
       <img src="./assets/cards/ek_attack.jpg" alt="" loading="eager" />
       <img src="./assets/cards/ek_nope.jpg" alt="" loading="eager" />
@@ -151,6 +150,20 @@
       <img src="./assets/cards/ek_cat_melon.jpg" alt="" loading="eager" />
       <img src="./assets/cards/ek_cat_beard.jpg" alt="" loading="eager" />
       <img src="./assets/cards/ek_cat_rainbow.jpg" alt="" loading="eager" />
+      <img src="./assets/shelf/unonomercy.svg" alt="" loading="eager" />
+      <img src="./assets/cards/coup_duke.svg" alt="" loading="eager" />
+      <img src="./assets/cards/coup_assassin.svg" alt="" loading="eager" />
+      <img src="./assets/cards/coup_captain.svg" alt="" loading="eager" />
+      <img src="./assets/cards/coup_ambassador.svg" alt="" loading="eager" />
+      <img src="./assets/cards/coup_contessa.svg" alt="" loading="eager" />
+      <img src="./assets/cards/ll_guard.svg" alt="" loading="eager" />
+      <img src="./assets/cards/ll_priest.svg" alt="" loading="eager" />
+      <img src="./assets/cards/ll_baron.svg" alt="" loading="eager" />
+      <img src="./assets/cards/ll_handmaid.svg" alt="" loading="eager" />
+      <img src="./assets/cards/ll_prince.svg" alt="" loading="eager" />
+      <img src="./assets/cards/ll_king.svg" alt="" loading="eager" />
+      <img src="./assets/cards/ll_countess.svg" alt="" loading="eager" />
+      <img src="./assets/cards/ll_princess.svg" alt="" loading="eager" />
     </div>
 
     <!-- Tactile Bottom Action Bar (Desktop row / Mobile Play above 4 plaques) -->
@@ -283,38 +296,47 @@
               </div>
             </article>
 
-            <!-- Card 3: Coup -->
-            <article class="shelf-card" data-showcase-rules="coup">
-              <span class="shelf-card-tab">SOON</span>
+            <!-- Card 3: UNO Show 'Em No Mercy -->
+            <article class="shelf-card" data-showcase-solo="unonomercy">
+              <span class="shelf-card-tab">2–4P</span>
+              <div class="shelf-card-art"><img src="./assets/shelf/unonomercy.svg" alt="UNO No Mercy fiery card fan" draggable="false" /></div>
+              <div class="shelf-card-content">
+                <h3 class="shelf-card-title">UNO No Mercy</h3>
+                <p class="shelf-card-desc">Brutal +10 stacks &amp; 25-card KO!</p>
+                <span class="shelf-card-cta is-playable">▶ Play Now</span>
+              </div>
+            </article>
+
+            <!-- Card 4: Coup -->
+            <article class="shelf-card" data-showcase-solo="coup">
+              <span class="shelf-card-tab">2–4P</span>
               <div class="shelf-card-art"><img src="./assets/shelf/coup.jpg" alt="Coup masquerade mask illustration" draggable="false" /></div>
               <div class="shelf-card-content">
                 <h3 class="shelf-card-title">Coup</h3>
                 <p class="shelf-card-desc">Bluff roles and challenge rivals.</p>
-                <span class="shelf-card-cta is-soon">Coming Soon</span>
+                <span class="shelf-card-cta is-playable">▶ Play Now</span>
               </div>
             </article>
 
-            <!-- Card 4: Love Letter -->
-            <article class="shelf-card" data-showcase-rules="loveletter">
-              <span class="shelf-card-tab">SOON</span>
+            <!-- Card 5: Love Letter -->
+            <article class="shelf-card" data-showcase-solo="loveletter">
+              <span class="shelf-card-tab">2–4P</span>
               <div class="shelf-card-art"><img src="./assets/shelf/loveletter.jpg" alt="Love Letter sealed envelope illustration" draggable="false" /></div>
               <div class="shelf-card-content">
                 <h3 class="shelf-card-title">Love Letter</h3>
                 <p class="shelf-card-desc">Fast 16-card court deduction.</p>
-                <span class="shelf-card-cta is-soon">Coming Soon</span>
+                <span class="shelf-card-cta is-playable">▶ Play Now</span>
               </div>
             </article>
 
-            <!-- Card 5: Ludo Arena (wide banner card on mobile portrait) -->
-            <article class="shelf-card shelf-card-wide-mobile" data-showcase-rules="ludo">
-              <span class="shelf-card-tab">SOON</span>
+            <!-- Card 6: Ludo Arena -->
+            <article class="shelf-card" data-showcase-solo="ludo">
+              <span class="shelf-card-tab">2–4P</span>
               <div class="shelf-card-art"><img src="./assets/shelf/ludo.jpg" alt="Ludo Arena dice and pawns illustration" draggable="false" /></div>
               <div class="shelf-card-content">
-                <div class="min-w-0">
-                  <h3 class="shelf-card-title">Ludo Arena</h3>
-                  <p class="shelf-card-desc">Classic 4-color dice race.</p>
-                </div>
-                <span class="shelf-card-cta is-soon">Coming Soon</span>
+                <h3 class="shelf-card-title">Ludo Arena</h3>
+                <p class="shelf-card-desc">Classic 4-color dice race.</p>
+                <span class="shelf-card-cta is-playable">▶ Play Now</span>
               </div>
             </article>
           </div>
@@ -332,7 +354,7 @@
               <ol class="mt-2.5 space-y-1.5 list-decimal list-inside text-xs sm:text-sm text-[#57341b] leading-relaxed border-t border-dashed border-[#c7a97e] pt-2.5">
                 <li><strong>Host:</strong> Enter your nickname and tap <strong>Host Party Room</strong> to create a 6-character code, invite link, and scannable QR code.</li>
                 <li><strong>Friends (Players 2–4):</strong> Scan the QR code, open the link, or type the Room Code and tap <strong>Join Party Room</strong>.</li>
-                <li><strong>Play:</strong> Launch <strong>Exploding Kittens</strong> or <strong>UNO Classic</strong>—your room stays connected between matches!</li>
+                <li><strong>Play:</strong> Launch any of the <strong>6 tabletop games</strong>—your room stays connected between matches!</li>
               </ol>
             </details>
 
@@ -516,6 +538,58 @@
                       </button>
                     </div>
                   </div>
+
+                  <div class="parch-card p-3.5 flex items-center gap-3">
+                    <img src="./assets/shelf/unonomercy.svg" alt="" class="w-16 h-16 rounded-xl object-cover border border-[#d4bc96] shrink-0" draggable="false" />
+                    <div class="flex-1 min-w-0 space-y-2">
+                      <div>
+                        <div class="font-display text-base font-bold text-[#3b1e0d] leading-tight">UNO No Mercy</div>
+                        <div class="text-[11px] text-[#724b2e]">+10 stacks &amp; 25-card Mercy KO</div>
+                      </div>
+                      <button id="btn-launch-unonomercy" type="button" disabled class="parch-btn-crimson w-full py-2 rounded-xl text-xs">
+                        Launch No Mercy →
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="parch-card p-3.5 flex items-center gap-3">
+                    <img src="./assets/shelf/coup.jpg" alt="" class="w-16 h-16 rounded-xl object-cover border border-[#d4bc96] shrink-0" draggable="false" />
+                    <div class="flex-1 min-w-0 space-y-2">
+                      <div>
+                        <div class="font-display text-base font-bold text-[#3b1e0d] leading-tight">Coup</div>
+                        <div class="text-[11px] text-[#724b2e]">Bluff court roles &amp; challenge!</div>
+                      </div>
+                      <button id="btn-launch-coup" type="button" disabled class="parch-btn-amber w-full py-2 rounded-xl text-xs">
+                        Launch Coup →
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="parch-card p-3.5 flex items-center gap-3">
+                    <img src="./assets/shelf/loveletter.jpg" alt="" class="w-16 h-16 rounded-xl object-cover border border-[#d4bc96] shrink-0" draggable="false" />
+                    <div class="flex-1 min-w-0 space-y-2">
+                      <div>
+                        <div class="font-display text-base font-bold text-[#3b1e0d] leading-tight">Love Letter</div>
+                        <div class="text-[11px] text-[#724b2e]">Fast 16-card deduction rounds</div>
+                      </div>
+                      <button id="btn-launch-loveletter" type="button" disabled class="parch-btn-crimson w-full py-2 rounded-xl text-xs">
+                        Launch Love Letter →
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="parch-card p-3.5 flex items-center gap-3">
+                    <img src="./assets/shelf/ludo.jpg" alt="" class="w-16 h-16 rounded-xl object-cover border border-[#d4bc96] shrink-0" draggable="false" />
+                    <div class="flex-1 min-w-0 space-y-2">
+                      <div>
+                        <div class="font-display text-base font-bold text-[#3b1e0d] leading-tight">Ludo Arena</div>
+                        <div class="text-[11px] text-[#724b2e]">15×15 board &amp; animated die</div>
+                      </div>
+                      <button id="btn-launch-ludo" type="button" disabled class="parch-btn-teal w-full py-2 rounded-xl text-xs">
+                        Launch Ludo Arena →
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -619,6 +693,7 @@
           <div class="flex flex-wrap items-center justify-center gap-2" id="rules-selector-pills">
             <button type="button" class="parchment-tab is-active" data-rules-pick="ek">Exploding Kittens</button>
             <button type="button" class="parchment-tab" data-rules-pick="uno">UNO Classic</button>
+            <button type="button" class="parchment-tab" data-rules-pick="unonomercy">UNO No Mercy</button>
             <button type="button" class="parchment-tab" data-rules-pick="coup">Coup</button>
             <button type="button" class="parchment-tab" data-rules-pick="loveletter">Love Letter</button>
             <button type="button" class="parchment-tab" data-rules-pick="ludo">Ludo Arena</button>
@@ -897,8 +972,358 @@
   </div>
 
   <!-- =========================================================
+       GAME VIEW C: UNO SHOW 'EM NO MERCY (Shared Sunlit Wood Arena)
+       ========================================================= -->
+  <div id="unm-game-view" class="hidden arena-view table-felt-uno">
+    <div class="table-props-layer" aria-hidden="true">
+      <img src="./assets/prop-teacup.png" alt="" class="table-prop prop-teacup-arena" draggable="false" />
+      <img src="./assets/prop-cloth.png" alt="" class="table-prop prop-cloth-arena" draggable="false" />
+      <img src="./assets/prop-chips.png" alt="" class="table-prop prop-chips-arena" draggable="false" />
+    </div>
+
+    <button id="btn-unm-hub" type="button" class="corner-circle-btn arena-top-back-btn" title="Back to Arcade Hub" aria-label="Back to Hub">
+      <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 12H5"></path>
+        <path d="M12 19l-7-7 7-7"></path>
+      </svg>
+    </button>
+
+    <div class="arena-top-zone">
+      <div class="parchment-ribbon-wrap">
+        <div id="unm-turn-pill" class="parchment-ribbon is-my-turn">Your Turn!</div>
+        <div class="flex flex-wrap items-center justify-center gap-1.5">
+          <div class="uno-status-coaster">
+            <span id="unm-color-dot" class="w-3 h-3 rounded-full bg-red-500 border border-[#3b1e0d]"></span>
+            <span id="unm-color-label">RED</span>
+            <span class="opacity-40">·</span>
+            <span id="unm-dir-label">↻ Clockwise</span>
+          </div>
+          <span id="unm-mode-badge" class="arena-log-whisper">No Mercy · 25-KO</span>
+        </div>
+        <div id="unm-log-banner" class="arena-log-whisper">UNO No Mercy started!</div>
+      </div>
+      <div id="unm-opponents-container" class="opp-seats-grid"></div>
+    </div>
+
+    <div class="arena-center-zone">
+      <div id="unm-stack-banner" class="hidden parchment-alert-strip flex flex-col sm:flex-row items-center justify-between gap-2">
+        <div class="text-center sm:text-left">
+          <div id="unm-stack-badge" class="font-display text-xs sm:text-sm font-bold text-[#8a231c] uppercase tracking-wide">
+            Stack Active: +4 Cards
+          </div>
+          <div id="unm-stack-subtext" class="text-[11px] font-bold text-[#5a2b17]">
+            Stack an equal/higher Draw card, or take the stack!
+          </div>
+        </div>
+        <button id="btn-unm-accept-penalty" type="button" class="hidden parch-btn-crimson px-3.5 py-1.5 rounded-xl text-xs shrink-0">
+          Accept &amp; Draw
+        </button>
+      </div>
+
+      <div class="arena-mat-row">
+        <div class="hidden sm:block w-[92px] shrink-0" aria-hidden="true"></div>
+        <div id="unm-table-mat" class="parlor-linen-mat">
+          <div class="linen-mat-inner-stripes" aria-hidden="true"></div>
+          <div class="table-stage-3d">
+            <div class="table-piles-plane">
+              <div id="unm-orbit-ring" class="uno-direction-ring" aria-hidden="true">
+                <svg class="w-full h-full orbit-cw" viewBox="0 0 240 240" fill="none">
+                  <circle cx="120" cy="120" r="102" stroke="currentColor" stroke-width="2.5" stroke-dasharray="14 10" stroke-linecap="round" opacity="0.7" />
+                  <path d="M120 12 L134 21 L120 28" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.95" />
+                  <path d="M120 228 L106 219 L120 212" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.95" />
+                </svg>
+              </div>
+
+              <div class="relative z-10 flex flex-col items-center gap-2.5">
+                <div id="unm-deck-wrap" class="deck-3d-wrap">
+                  <div class="deck-cast-shadow"></div>
+                  <div class="deck-edge-stack"></div>
+                  <div class="deck-riffle-left game-card unm-back"></div>
+                  <div class="deck-riffle-right game-card unm-back"></div>
+                  <button id="btn-unm-draw" type="button" class="game-card unm-back deck-top-card flex items-center justify-center cursor-pointer" title="Draw Until Playable">
+                    <div class="card-linen-grain"></div>
+                    <div class="unm-back-frame">
+                      <div class="unm-back-oval"><span class="unm-back-logo text-sm sm:text-base">NO<br />MERCY</span></div>
+                    </div>
+                  </button>
+                  <span id="unm-deck-count" class="deck-count-tag">108</span>
+                </div>
+                <span id="unm-draw-label" class="mat-caption-pill">Draw Pile</span>
+              </div>
+
+              <div class="relative z-10 flex flex-col items-center gap-2.5">
+                <div id="unm-discard-slot" class="discard-stack-3d relative card-size-pile flex items-center justify-center"></div>
+                <span class="mat-caption-pill">Discard</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-dome-wrap">
+          <button id="btn-unm-uno" type="button" class="table-dome-btn" aria-label="Call UNO">UNO!</button>
+          <button id="btn-unm-pass" type="button" class="hidden parch-btn-sand px-3 py-1.5 rounded-xl text-xs whitespace-nowrap">Keep &amp; Pass</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="arena-hand-zone">
+      <div class="unm-mercy-bar" title="25-Card Mercy KO Meter">
+        <div id="unm-mercy-fill" class="unm-mercy-fill"></div>
+      </div>
+      <div class="local-hand-tag">
+        <span id="unm-local-name">You</span>
+        <span class="opacity-50">·</span>
+        <span id="unm-local-count">7/25</span>
+      </div>
+      <div id="unm-local-hand" class="hand-scroll flex items-end justify-start sm:justify-center pt-10 pb-3 px-4 min-h-[172px] sm:min-h-[208px]"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       GAME VIEW D: COUP (Shared Sunlit Wood Arena)
+       ========================================================= -->
+  <div id="coup-game-view" class="hidden arena-view wood-table-bg">
+    <div class="table-props-layer" aria-hidden="true">
+      <img src="./assets/prop-teacup.png" alt="" class="table-prop prop-teacup-arena" draggable="false" />
+      <img src="./assets/prop-cloth.png" alt="" class="table-prop prop-cloth-arena" draggable="false" />
+      <img src="./assets/prop-chips.png" alt="" class="table-prop prop-chips-arena" draggable="false" />
+    </div>
+
+    <button id="btn-coup-hub" type="button" class="corner-circle-btn arena-top-back-btn" title="Back to Arcade Hub" aria-label="Back to Hub">
+      <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 12H5"></path>
+        <path d="M12 19l-7-7 7-7"></path>
+      </svg>
+    </button>
+
+    <div class="arena-top-zone">
+      <div class="parchment-ribbon-wrap">
+        <div id="coup-turn-pill" class="parchment-ribbon is-my-turn">Your Turn</div>
+        <div class="flex flex-wrap items-center justify-center gap-1.5">
+          <span class="arena-log-whisper">Court Deck: <span id="coup-deck-count">11</span></span>
+        </div>
+        <div id="coup-log-banner" class="arena-log-whisper">Coup started!</div>
+      </div>
+      <div id="coup-opponents-container" class="opp-seats-grid"></div>
+    </div>
+
+    <div class="arena-center-zone">
+      <!-- Live 7s Challenge / Block Strip -->
+      <div id="coup-response-banner" class="hidden parchment-alert-strip space-y-2 text-center">
+        <div class="flex items-center justify-between gap-2">
+          <div id="coup-response-text" class="font-display text-xs sm:text-sm font-bold text-[#3b1e0d] text-left">Waiting for responses...</div>
+          <span id="coup-response-timer" class="px-2 py-0.5 rounded-full bg-[#b82924] text-[#fffaf0] font-display font-bold text-xs shrink-0">7s</span>
+        </div>
+        <div id="coup-response-buttons" class="flex flex-wrap items-center justify-center gap-2"></div>
+      </div>
+
+      <!-- Shared Woven Linen Action Mat -->
+      <div class="parlor-linen-mat w-[min(94vw,620px)]">
+        <div class="linen-mat-inner-stripes" aria-hidden="true"></div>
+        <div class="relative z-10 font-display text-[11px] font-bold uppercase tracking-widest text-[#724b2e]">Royal Court Actions</div>
+        <div id="coup-action-grid" class="coup-action-grid relative z-10">
+          <button type="button" data-coup-action="income" class="parch-btn-sand py-2.5 px-2 rounded-xl text-xs leading-tight">Income<br /><span class="text-[10px] font-bold opacity-75">+1 coin</span></button>
+          <button type="button" data-coup-action="foreign_aid" class="parch-btn-sand py-2.5 px-2 rounded-xl text-xs leading-tight">Foreign Aid<br /><span class="text-[10px] font-bold opacity-75">+2 (Duke blk)</span></button>
+          <button type="button" data-coup-action="tax" class="parch-btn-amber py-2.5 px-2 rounded-xl text-xs leading-tight">Tax · Duke<br /><span class="text-[10px] font-bold opacity-75">+3 coins</span></button>
+          <button type="button" data-coup-action="steal" class="parch-btn-amber py-2.5 px-2 rounded-xl text-xs leading-tight">Steal · Capt.<br /><span class="text-[10px] font-bold opacity-75">Take 2</span></button>
+          <button type="button" data-coup-action="exchange" class="parch-btn-teal py-2.5 px-2 rounded-xl text-xs leading-tight">Exchange<br /><span class="text-[10px] font-bold opacity-85">Ambassador</span></button>
+          <button type="button" data-coup-action="assassinate" class="parch-btn-crimson py-2.5 px-2 rounded-xl text-xs leading-tight">Assassinate<br /><span class="text-[10px] font-bold opacity-85">3c · Kill 1</span></button>
+          <button type="button" data-coup-action="coup" class="parch-btn-crimson col-span-2 py-2.5 px-2 rounded-xl text-xs leading-tight">Launch Coup<br /><span class="text-[10px] font-bold opacity-85">7 coins (Unblockable)</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="arena-hand-zone">
+      <div class="local-hand-tag">
+        <span id="coup-local-name">You · 2 coins</span>
+      </div>
+      <div id="coup-local-hand" class="flex items-end justify-center gap-4 pt-4 pb-3 px-4 min-h-[158px] sm:min-h-[178px]"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       GAME VIEW E: LOVE LETTER (Shared Sunlit Wood Arena)
+       ========================================================= -->
+  <div id="ll-game-view" class="hidden arena-view wood-table-bg">
+    <div class="table-props-layer" aria-hidden="true">
+      <img src="./assets/prop-teacup.png" alt="" class="table-prop prop-teacup-arena" draggable="false" />
+      <img src="./assets/prop-cloth.png" alt="" class="table-prop prop-cloth-arena" draggable="false" />
+      <img src="./assets/prop-chips.png" alt="" class="table-prop prop-chips-arena" draggable="false" />
+    </div>
+
+    <button id="btn-ll-hub" type="button" class="corner-circle-btn arena-top-back-btn" title="Back to Arcade Hub" aria-label="Back to Hub">
+      <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 12H5"></path>
+        <path d="M12 19l-7-7 7-7"></path>
+      </svg>
+    </button>
+
+    <div class="arena-top-zone">
+      <div class="parchment-ribbon-wrap">
+        <div id="ll-turn-pill" class="parchment-ribbon is-my-turn">Your Turn</div>
+        <div class="flex flex-wrap items-center justify-center gap-1.5">
+          <span class="arena-log-whisper">Deck: <span id="ll-deck-count">12</span> cards left</span>
+        </div>
+        <div id="ll-log-banner" class="arena-log-whisper">Love Letter started!</div>
+      </div>
+      <div id="ll-opponents-container" class="opp-seats-grid"></div>
+    </div>
+
+    <div class="arena-center-zone">
+      <div class="parlor-linen-mat w-[min(92vw,420px)]">
+        <div class="linen-mat-inner-stripes" aria-hidden="true"></div>
+        <div class="relative z-10 flex flex-col items-center gap-3 py-1">
+          <div class="game-card ll-back card-size-pile flex items-center justify-center">
+            <div class="card-linen-grain"></div>
+            <div class="ll-back-frame">
+              <div class="ll-wax-seal">♥</div>
+              <span class="font-display text-[10px] font-bold uppercase tracking-widest text-[#fde8ab]">Royal Court</span>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-1.5" id="ll-public-clues"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arena-hand-zone">
+      <div class="local-hand-tag">
+        <span id="ll-local-name">You</span>
+        <span class="opacity-50">·</span>
+        <span id="ll-local-status">Active</span>
+      </div>
+      <div id="ll-local-hand" class="flex items-end justify-center gap-4 pt-6 pb-3 px-4 min-h-[168px] sm:min-h-[192px]"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       GAME VIEW F: LUDO ARENA (Shared Sunlit Wood Arena)
+       ========================================================= -->
+  <div id="ludo-game-view" class="hidden arena-view wood-table-bg">
+    <div class="table-props-layer" aria-hidden="true">
+      <img src="./assets/prop-teacup.png" alt="" class="table-prop prop-teacup-arena" draggable="false" />
+      <img src="./assets/prop-cloth.png" alt="" class="table-prop prop-cloth-arena" draggable="false" />
+      <img src="./assets/prop-chips.png" alt="" class="table-prop prop-chips-arena" draggable="false" />
+    </div>
+
+    <button id="btn-ludo-hub" type="button" class="corner-circle-btn arena-top-back-btn" title="Back to Arcade Hub" aria-label="Back to Hub">
+      <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 12H5"></path>
+        <path d="M12 19l-7-7 7-7"></path>
+      </svg>
+    </button>
+
+    <div class="arena-top-zone">
+      <div class="parchment-ribbon-wrap">
+        <div id="ludo-turn-pill" class="parchment-ribbon is-my-turn">Your Turn · Roll!</div>
+        <div id="ludo-log-banner" class="arena-log-whisper">Ludo Arena started!</div>
+      </div>
+      <div id="ludo-roster-bar" class="flex flex-wrap items-center justify-center gap-2 px-2"></div>
+    </div>
+
+    <div class="arena-center-zone flex-1 py-2">
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-7">
+        <div class="ludo-board-frame">
+          <div class="ludo-board-inner">
+            <div id="ludo-board-grid" class="ludo-grid"></div>
+            <!-- 4 Corner Home Yards -->
+            <div class="ludo-yard ludo-yard-red"><div class="ludo-yard-inner"><span class="ludo-yard-slot"></span><span class="ludo-yard-slot"></span><span class="ludo-yard-slot"></span><span class="ludo-yard-slot"></span></div></div>
+            <div class="ludo-yard ludo-yard-green"><div class="ludo-yard-inner"><span class="ludo-yard-slot"></span><span class="ludo-yard-slot"></span><span class="ludo-yard-slot"></span><span class="ludo-yard-slot"></span></div></div>
+            <div class="ludo-yard ludo-yard-yellow"><div class="ludo-yard-inner"><span class="ludo-yard-slot"></span><span class="ludo-yard-slot"></span><span class="ludo-yard-slot"></span><span class="ludo-yard-slot"></span></div></div>
+            <div class="ludo-yard ludo-yard-blue"><div class="ludo-yard-inner"><span class="ludo-yard-slot"></span><span class="ludo-yard-slot"></span><span class="ludo-yard-slot"></span><span class="ludo-yard-slot"></span></div></div>
+            <!-- Center Finish Pinwheel -->
+            <svg class="ludo-center-pinwheel" viewBox="0 0 100 100" aria-hidden="true">
+              <polygon points="0,0 50,50 0,100" fill="#cf2c24" stroke="#4a2511" stroke-width="2" />
+              <polygon points="0,0 100,0 50,50" fill="#179148" stroke="#4a2511" stroke-width="2" />
+              <polygon points="100,0 100,100 50,50" fill="#e6b115" stroke="#4a2511" stroke-width="2" />
+              <polygon points="0,100 50,50 100,100" fill="#2464d9" stroke="#4a2511" stroke-width="2" />
+              <circle cx="50" cy="50" r="10" fill="#fffaf0" stroke="#4a2511" stroke-width="2" />
+            </svg>
+            <div id="ludo-pawns-layer"></div>
+          </div>
+        </div>
+
+        <div class="ludo-die-wrap">
+          <button id="ludo-die-btn" type="button" class="ludo-die-btn" aria-label="Roll Die"></button>
+          <span id="ludo-die-hint" class="dome-sub-label">Tap to Roll!</span>
+        </div>
+      </div>
+    </div>
+    <div class="h-3"></div>
+  </div>
+
+  <!-- =========================================================
        WARM PARCHMENT IN-GAME MODALS
        ========================================================= -->
+  <!-- UNO No Mercy Wild Color Picker -->
+  <div id="unm-color-modal" class="hidden parchment-backdrop">
+    <div class="parchment-panel max-w-xs p-6 text-center space-y-4">
+      <h3 class="font-display text-xl font-bold text-[#3b1e0d]">Choose Active Color</h3>
+      <div class="grid grid-cols-2 gap-3">
+        <button type="button" data-unm-pick-color="red" class="py-5 rounded-2xl bg-[#cf2c24] hover:bg-[#e03830] font-display font-bold text-white border-2 border-[#4a2511] shadow-[0_4px_0_#6b1510]">RED</button>
+        <button type="button" data-unm-pick-color="blue" class="py-5 rounded-2xl bg-[#2464d9] hover:bg-[#3273eb] font-display font-bold text-white border-2 border-[#4a2511] shadow-[0_4px_0_#14377a]">BLUE</button>
+        <button type="button" data-unm-pick-color="yellow" class="py-5 rounded-2xl bg-[#f0be22] hover:bg-[#f7cd42] font-display font-bold text-[#3b1e0d] border-2 border-[#4a2511] shadow-[0_4px_0_#8a6507]">YELLOW</button>
+        <button type="button" data-unm-pick-color="green" class="py-5 rounded-2xl bg-[#179148] hover:bg-[#1faa56] font-display font-bold text-white border-2 border-[#4a2511] shadow-[0_4px_0_#0c4f27]">GREEN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- UNO No Mercy Swap Hands (7 Card) -->
+  <div id="unm-swap-modal" class="hidden parchment-backdrop">
+    <div class="parchment-panel max-w-xs p-6 text-center space-y-4">
+      <h3 class="font-display text-xl font-bold text-[#3b1e0d]">Swap Hands With Whom?</h3>
+      <div id="unm-swap-targets" class="space-y-2"></div>
+      <button id="btn-unm-swap-cancel" type="button" class="parch-btn-sand w-full py-2 rounded-xl text-xs">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Coup Target Picker -->
+  <div id="coup-target-modal" class="hidden parchment-backdrop">
+    <div class="parchment-panel max-w-xs p-6 text-center space-y-4">
+      <h3 id="coup-target-title" class="font-display text-xl font-bold text-[#3b1e0d]">Choose Target</h3>
+      <div id="coup-target-buttons" class="space-y-2"></div>
+      <button id="btn-coup-target-cancel" type="button" class="parch-btn-sand w-full py-2 rounded-xl text-xs">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Coup Ambassador Exchange Picker -->
+  <div id="coup-exchange-modal" class="hidden parchment-backdrop">
+    <div class="parchment-panel max-w-md p-6 text-center space-y-4">
+      <h3 id="coup-exchange-title" class="font-display text-xl font-bold text-[#3b1e0d]">Choose Influence to Keep</h3>
+      <div id="coup-exchange-pool" class="flex flex-wrap items-center justify-center gap-3 py-2"></div>
+      <button id="btn-coup-confirm-exchange" type="button" class="parch-btn-teal w-full py-2.5 rounded-xl text-sm">Confirm Exchange</button>
+    </div>
+  </div>
+
+  <!-- Love Letter Target & Guard Guess Modal -->
+  <div id="ll-action-modal" class="hidden parchment-backdrop">
+    <div class="parchment-panel max-w-xs p-6 text-center space-y-4">
+      <h3 id="ll-action-title" class="font-display text-xl font-bold text-[#3b1e0d]">Play Card</h3>
+      <div id="ll-guess-wrap" class="hidden space-y-1.5 text-left">
+        <label for="ll-guess-select" class="block font-display text-xs font-bold uppercase text-[#724b2e]">Guess Opponent's Card:</label>
+        <select id="ll-guess-select" class="parch-input text-sm">
+          <option value="priest">2 · Priest</option>
+          <option value="baron">3 · Baron</option>
+          <option value="handmaid">4 · Handmaid</option>
+          <option value="prince">5 · Prince</option>
+          <option value="king">6 · King</option>
+          <option value="countess">7 · Countess</option>
+          <option value="princess">8 · Princess</option>
+        </select>
+      </div>
+      <div id="ll-target-buttons" class="space-y-2"></div>
+      <button id="btn-ll-cancel" type="button" class="parch-btn-sand w-full py-2 rounded-xl text-xs">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Love Letter Priest Peek Reveal Modal -->
+  <div id="ll-peek-modal" class="hidden parchment-backdrop">
+    <div class="parchment-panel max-w-xs p-6 text-center space-y-4">
+      <h3 id="ll-peek-title" class="font-display text-xl font-bold text-[#3b1e0d]">Secret Peek</h3>
+      <div id="ll-peek-card-slot" class="flex items-center justify-center py-2"></div>
+      <button id="btn-ll-close-peek" type="button" class="parch-btn-teal w-full py-2.5 rounded-xl text-sm">Got It</button>
+    </div>
+  </div>
+
   <!-- 1. Defuse Bomb Re-insertion Modal -->
   <div id="ek-defuse-modal" class="hidden parchment-backdrop">
     <div class="parchment-panel max-w-sm p-6 text-center space-y-4">

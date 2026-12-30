@@ -45,31 +45,72 @@ export const SHOWCASE_GAME_INFO = {
       </div>
     `
   },
+  unonomercy: {
+    title: "UNO Show 'Em No Mercy",
+    badge: 'Playable Now · +10 Stacks & 25-KO',
+    playable: true,
+    html: `
+      <p><strong>Goal:</strong> Empty your hand first—or survive as the last player standing under the ruthless <strong>25-Card Mercy Rule</strong>!</p>
+      <div class="parch-subcard p-3 space-y-1 border-[#b96245]">
+        <div class="font-display font-bold text-[#a5241d] text-xs uppercase tracking-wider">Brutal House Rules</div>
+        <ul class="list-disc list-inside text-xs space-y-1 text-[#57341b]">
+          <li><strong>Escalating Stacking:</strong> Stack equal or higher Draw cards (+2, +4, +6, Wild +10) to pass the doom down the table.</li>
+          <li><strong>Mercy KO:</strong> Hit <strong>25 or more cards</strong> in hand and you are knocked out immediately!</li>
+          <li><strong>0 &amp; 7 Swaps:</strong> Playing a <strong>0</strong> rotates all hands in turn direction; playing a <strong>7</strong> swaps hands with a rival.</li>
+          <li><strong>Special Action Cards:</strong> <em>Skip Everyone</em>, <em>Discard All</em> (color flush), <em>Wild Reverse +4</em>, and <em>Wild Color Roulette</em>!</li>
+        </ul>
+      </div>
+    `
+  },
   coup: {
     title: 'Coup: Bluff & Influence',
-    badge: 'Coming Soon · 2–4 Players',
-    playable: false,
+    badge: 'Playable Now · 2–4 Players',
+    playable: true,
     html: `
-      <p><strong>Planned Tabletop Mechanics:</strong> Each player holds 2 face-down Influence cards (Duke, Assassin, Captain, Ambassador, Contessa).</p>
-      <p class="text-xs text-[#724b2e]">Claim any character ability—even if you are bluffing! Rivals can challenge you in real time over the same connected party room.</p>
+      <p><strong>Goal:</strong> Be the last noble with at least 1 face-down Influence card left.</p>
+      <div class="parch-subcard p-3 space-y-1">
+        <div class="font-display font-bold text-[#7c3f14] text-xs uppercase tracking-wider">Bluffing &amp; Challenges</div>
+        <p class="text-xs text-[#4a2511]">Claim any character ability—even if you don't hold that card! Rivals get a live <strong>7-second window</strong> to Challenge your claim or Block with a counter-role.</p>
+      </div>
+      <div class="space-y-1.5 text-xs text-[#4a2511]">
+        <div><strong class="text-[#8a5710]">Duke (Tax):</strong> Take +3 coins; blocks Foreign Aid.</div>
+        <div><strong class="text-[#a5241d]">Assassin:</strong> Pay 3 coins to eliminate an opponent's influence (blocked by Contessa).</div>
+        <div><strong class="text-[#1d57c2]">Captain (Steal):</strong> Take 2 coins from a rival (blocked by Captain/Ambassador).</div>
+        <div><strong class="text-[#14745e]">Ambassador (Exchange):</strong> Draw 2 court cards and pick which influence to keep.</div>
+        <div><strong class="text-[#6b1510]">Coup (7 coins):</strong> Unblockable strike. Mandatory when holding 10+ coins!</div>
+      </div>
     `
   },
   loveletter: {
     title: 'Love Letter: Royal Court',
-    badge: 'Coming Soon · 2–4 Players',
-    playable: false,
+    badge: 'Playable Now · 2–4 Players',
+    playable: true,
     html: `
-      <p><strong>Planned Tabletop Mechanics:</strong> Fast 5-minute deduction rounds with a 16-card royal deck.</p>
-      <p class="text-xs text-[#724b2e]">Hold 1 secret card, draw 1 on your turn, and play 1 to deduce opponents' hands with Guards, Priests, Barons, and the Princess.</p>
+      <p><strong>Goal:</strong> Collect Wax Seals by knocking out rivals or holding the highest-value card when the 16-card deck runs out (first to <strong>5</strong> in 2P, <strong>4</strong> in 3–4P).</p>
+      <div class="space-y-1 text-xs text-[#4a2511]">
+        <div><strong>1 · Guard (×5):</strong> Guess a rival's non-Guard card to knock them out.</div>
+        <div><strong>2 · Priest (×2):</strong> Secretly peek at a rival's card.</div>
+        <div><strong>3 · Baron (×2):</strong> Compare hands; lower card is eliminated!</div>
+        <div><strong>4 · Handmaid (×2):</strong> Immune to rivals until your next turn.</div>
+        <div><strong>5 · Prince (×2):</strong> Force any player (even yourself) to discard &amp; redraw.</div>
+        <div><strong>6 · King (×1):</strong> Swap hands with another player.</div>
+        <div><strong>7 · Countess (×1):</strong> Must be played if held with King or Prince.</div>
+        <div><strong>8 · Princess (×1):</strong> Highest card—but if discarded, you lose the round!</div>
+      </div>
     `
   },
   ludo: {
     title: 'Ludo Arena Board',
-    badge: 'Coming Soon · 2–4 Players',
-    playable: false,
+    badge: 'Playable Now · 2–4 Players',
+    playable: true,
     html: `
-      <p><strong>Planned Tabletop Mechanics:</strong> Classic 4-corner dice race with animated wooden token hops.</p>
-      <p class="text-xs text-[#724b2e]">Roll a 6 to leave base, rest on safe star tiles, and knock rival pawns back to the yard.</p>
+      <p><strong>Goal:</strong> Race all <strong>4 wooden pawns</strong> from your yard around the 52-tile track and into the center finish pinwheel first!</p>
+      <div class="space-y-1.5 text-xs text-[#4a2511]">
+        <div><strong class="text-[#14745e]">Rolling a 6:</strong> Needed to leave the corner yard; also grants a bonus roll (but rolling three 6s in a row forfeits your turn).</div>
+        <div><strong class="text-[#b46d12]">Safe Stars (★):</strong> Pawns resting on star tiles or their own colored lane cannot be captured.</div>
+        <div><strong class="text-[#a5241d]">Captures &amp; Bonus Rolls:</strong> Landing on a lone rival sends them back to the yard and earns you another roll.</div>
+        <div><strong class="text-[#1d57c2]">Exact Finish:</strong> You must roll the exact number needed to enter the center triangle.</div>
+      </div>
     `
   }
 };

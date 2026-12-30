@@ -56,26 +56,75 @@ function clearRoomParamFromUrl() {
   } catch (e) {}
 }
 
+const GAME_ORDER = ['ek', 'uno', 'unonomercy', 'coup', 'loveletter', 'ludo'];
+const GAME_TITLES = {
+  ek: 'Exploding Kittens',
+  uno: 'UNO Classic',
+  unonomercy: 'UNO No Mercy',
+  coup: 'Coup',
+  loveletter: 'Love Letter',
+  ludo: 'Ludo Arena'
+};
+
+function renderShowcaseFan(gameKey) {
+  if (gameKey === 'uno') {
+    return `
+      <div class="showcase-mini-card showcase-uno-card-1 card-red"><div class="uno-card-inner"><span class="absolute top-1 left-1.5 text-[10px] font-black text-white z-10">⇄</span><div class="uno-oval"><span class="uno-oval-content text-uno-red text-2xl">⇄</span></div></div></div>
+      <div class="showcase-mini-card showcase-uno-card-2 card-yellow"><div class="uno-card-inner"><span class="absolute top-1 left-1.5 text-[10px] font-black text-white z-10">4</span><div class="uno-oval"><span class="uno-oval-content text-uno-yellow text-3xl">4</span></div></div></div>
+      <div class="showcase-mini-card showcase-uno-card-3 card-wild"><div class="uno-card-inner"><div class="wild-quadrant"><div class="bg-[#cf2c24]"></div><div class="bg-[#2464d9]"></div><div class="bg-[#f0be22]"></div><div class="bg-[#179148]"></div></div><span class="absolute top-1 left-1.5 text-[10px] font-black text-white z-10 drop-shadow">★</span><div class="uno-oval"><span class="uno-oval-content text-[#3b1e0d] text-xl">★</span></div></div></div>
+    `;
+  }
+  if (gameKey === 'unonomercy') {
+    return `
+      <div class="showcase-mini-card showcase-uno-card-1 card-red"><div class="uno-card-inner"><span class="absolute top-1 left-1.5 text-[9px] font-black text-white z-10">+6</span><div class="uno-oval"><span class="uno-oval-content text-uno-red text-2xl">+6</span></div></div></div>
+      <div class="showcase-mini-card showcase-uno-card-2 card-wild-nm"><div class="uno-card-inner"><div class="wild-quadrant"><div class="bg-[#cf2c24]"></div><div class="bg-[#2464d9]"></div><div class="bg-[#f0be22]"></div><div class="bg-[#179148]"></div></div><span class="absolute top-1 left-1.5 text-[9px] font-black text-white z-10 drop-shadow">+10</span><div class="uno-oval unm-wild-oval"><span class="uno-oval-content text-[#fde68a] text-2xl">+10</span></div></div></div>
+      <div class="showcase-mini-card showcase-uno-card-3 card-blue"><div class="uno-card-inner"><span class="absolute top-1 left-1.5 text-[9px] font-black text-white z-10">⊘⊘</span><div class="uno-oval"><span class="uno-oval-content text-uno-blue text-xl">⊘⊘</span></div></div></div>
+    `;
+  }
+  if (gameKey === 'coup') {
+    return `
+      <div class="showcase-mini-card showcase-ek-card-1"><div class="home-ek-card-head">Assassin</div><div class="home-ek-card-art"><img src="./assets/cards/coup_assassin.svg" alt="" draggable="false" /></div></div>
+      <div class="showcase-mini-card showcase-ek-card-2"><div class="home-ek-card-head">Duke</div><div class="home-ek-card-art"><img src="./assets/cards/coup_duke.svg" alt="" draggable="false" /></div></div>
+      <div class="showcase-mini-card showcase-ek-card-3"><div class="home-ek-card-head">Captain</div><div class="home-ek-card-art"><img src="./assets/cards/coup_captain.svg" alt="" draggable="false" /></div></div>
+    `;
+  }
+  if (gameKey === 'loveletter') {
+    return `
+      <div class="showcase-mini-card showcase-ek-card-1"><div class="home-ek-card-head">1 · Guard</div><div class="home-ek-card-art"><img src="./assets/cards/ll_guard.svg" alt="" draggable="false" /></div></div>
+      <div class="showcase-mini-card showcase-ek-card-2"><div class="home-ek-card-head">8 · Princess</div><div class="home-ek-card-art"><img src="./assets/cards/ll_princess.svg" alt="" draggable="false" /></div></div>
+      <div class="showcase-mini-card showcase-ek-card-3"><div class="home-ek-card-head">6 · King</div><div class="home-ek-card-art"><img src="./assets/cards/ll_king.svg" alt="" draggable="false" /></div></div>
+    `;
+  }
+  if (gameKey === 'ludo') {
+    return `
+      <div class="showcase-mini-card showcase-uno-card-1" style="background:#fff9ec;padding:4px;"><div class="home-showcase-board-mini"><span style="background:#cf2c24"></span><span style="background:#179148"></span><span style="background:#2464d9"></span><span style="background:#e6b115"></span></div></div>
+      <div class="showcase-mini-card showcase-uno-card-2 overflow-hidden"><img src="./assets/shelf/ludo.jpg" alt="" class="w-full h-full object-cover" draggable="false" /></div>
+      <div class="showcase-mini-card showcase-uno-card-3 flex items-center justify-center" style="background:linear-gradient(145deg,#fffdf7,#efdcb3);border-color:#fffaf0;"><svg viewBox="0 0 64 64" class="w-14 h-14"><rect x="6" y="6" width="52" height="52" rx="12" fill="#fffaf0" stroke="#4a2511" stroke-width="4"/><circle cx="22" cy="22" r="5" fill="#4a2511"/><circle cx="42" cy="42" r="5" fill="#4a2511"/><circle cx="32" cy="32" r="5" fill="#b82924"/><circle cx="42" cy="22" r="5" fill="#4a2511"/><circle cx="22" cy="42" r="5" fill="#4a2511"/></svg></div>
+    `;
+  }
+  return `
+    <div class="showcase-mini-card showcase-ek-card-1"><div class="home-ek-card-head">Bomb</div><div class="home-ek-card-art"><img src="./assets/cards/ek_bomb.jpg" alt="" draggable="false" /></div></div>
+    <div class="showcase-mini-card showcase-ek-card-2"><div class="home-ek-card-head">Defuse</div><div class="home-ek-card-art"><img src="./assets/cards/ek_defuse.jpg" alt="" draggable="false" /></div></div>
+    <div class="showcase-mini-card showcase-ek-card-3"><div class="home-ek-card-head">Taco Cat</div><div class="home-ek-card-art"><img src="./assets/cards/ek_cat_taco.jpg" alt="" draggable="false" /></div></div>
+  `;
+}
+
 export function setFeaturedGame(gameKey) {
-  if (gameKey !== 'ek' && gameKey !== 'uno') return;
+  if (!GAME_ORDER.includes(gameKey)) return;
   featuredGameKey = gameKey;
-  const ekDeck = document.getElementById('home-deck-ek');
-  const unoDeck = document.getElementById('home-deck-uno');
-  const bubbleEk = document.getElementById('swap-bubble-ek');
-  const bubbleUno = document.getElementById('swap-bubble-uno');
+  const idx = GAME_ORDER.indexOf(gameKey);
+  const nextKey = GAME_ORDER[(idx + 1) % GAME_ORDER.length];
 
-  if (ekDeck) {
-    ekDeck.classList.toggle('is-featured', gameKey === 'ek');
-    ekDeck.classList.toggle('is-secondary', gameKey !== 'ek');
-  }
-  if (unoDeck) {
-    unoDeck.classList.toggle('is-featured', gameKey === 'uno');
-    unoDeck.classList.toggle('is-secondary', gameKey !== 'uno');
-  }
-  if (bubbleEk) bubbleEk.classList.toggle('hidden', gameKey === 'ek');
-  if (bubbleUno) bubbleUno.classList.toggle('hidden', gameKey === 'uno');
+  const featuredFan = document.getElementById('home-featured-fan');
+  const featuredCap = document.getElementById('home-featured-caption');
+  const nextFan = document.getElementById('home-next-fan');
+  const nextCap = document.getElementById('home-next-caption');
 
-  // Highlight active card inside the Game Shelf modal too
+  if (featuredFan) featuredFan.innerHTML = renderShowcaseFan(gameKey);
+  if (featuredCap) featuredCap.textContent = GAME_TITLES[gameKey] || gameKey;
+  if (nextFan) nextFan.innerHTML = renderShowcaseFan(nextKey);
+  if (nextCap) nextCap.textContent = GAME_TITLES[nextKey] || nextKey;
+
   document.querySelectorAll('#hub-tab-games .shelf-card[data-showcase-solo]').forEach((card) => {
     card.classList.toggle('is-featured', card.dataset.showcaseSolo === gameKey);
   });
@@ -223,12 +272,22 @@ export function returnToLobbyView() {
   const modalIds = [
     'ek-game-view',
     'uno-game-view',
+    'unm-game-view',
+    'coup-game-view',
+    'll-game-view',
+    'ludo-game-view',
     'winner-modal',
     'ek-defuse-modal',
     'ek-future-modal',
     'ek-target-modal',
     'ek-favor-give-modal',
-    'color-picker-modal'
+    'color-picker-modal',
+    'unm-color-modal',
+    'unm-swap-modal',
+    'coup-target-modal',
+    'coup-exchange-modal',
+    'll-action-modal',
+    'll-peek-modal'
   ];
   modalIds.forEach((id) => {
     const el = document.getElementById(id);
@@ -372,14 +431,16 @@ export function renderHostLobby() {
 
   const connectedCount = isSolo ? 2 : netState.guestSlots.filter((s) => s.status === 'connected').length;
   const canLaunch = connectedCount >= 1;
-  document.getElementById('btn-launch-ek').disabled = !canLaunch;
-  document.getElementById('btn-launch-uno').disabled = !canLaunch;
+  ['btn-launch-ek', 'btn-launch-uno', 'btn-launch-unonomercy', 'btn-launch-coup', 'btn-launch-loveletter', 'btn-launch-ludo'].forEach((id) => {
+    const btn = document.getElementById(id);
+    if (btn) btn.disabled = !canLaunch;
+  });
 
   const hintEl = document.getElementById('host-start-hint');
   if (isSolo) {
-    hintEl.innerHTML = `<strong class="text-[#14745e]">Solo Practice Ready!</strong> Pick either game below to play against 2 bots.`;
+    hintEl.innerHTML = `<strong class="text-[#14745e]">Solo Practice Ready!</strong> Pick any of the 6 games below to play against 2 bots.`;
   } else if (canLaunch) {
-    hintEl.innerHTML = `<strong class="text-[#14745e]">${connectedCount + 1} Players connected!</strong> Choose any game below to launch.`;
+    hintEl.innerHTML = `<strong class="text-[#14745e]">${connectedCount + 1} Players connected!</strong> Choose any of the 6 games below to launch.`;
   } else {
     hintEl.innerHTML = `Share your <strong>Room Code</strong>, link, or QR code above — once 1 friend joins, you can launch!`;
   }
@@ -479,23 +540,26 @@ export function initLobbyUI({ onLaunchGame, onCleanupGames }) {
   const guestNameInput = document.getElementById('guest-name-input');
   const guestCodeInput = document.getElementById('guest-room-code-input');
 
-  // Home screen live deck showcase + Swap Game interactions
+  // Home screen live deck showcase + Swap Game cycler (cycles all 6 games)
+  const cycleNextGame = () => {
+    const idx = GAME_ORDER.indexOf(featuredGameKey);
+    const nextKey = GAME_ORDER[(idx + 1) % GAME_ORDER.length];
+    setFeaturedGame(nextKey);
+  };
   setFeaturedGame('ek');
-  document.querySelectorAll('[data-select-featured]').forEach((deck) => {
-    deck.addEventListener('click', () => {
-      setFeaturedGame(deck.dataset.selectFeatured);
-    });
+  document.querySelectorAll('[data-select-featured="next"]').forEach((deck) => {
+    deck.addEventListener('click', cycleNextGame);
     deck.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        setFeaturedGame(deck.dataset.selectFeatured);
+        cycleNextGame();
       }
     });
   });
-  document.querySelectorAll('[data-swap-to]').forEach((bubble) => {
+  document.querySelectorAll('[data-swap-cycle="next"]').forEach((bubble) => {
     bubble.addEventListener('click', (e) => {
       e.stopPropagation();
-      setFeaturedGame(bubble.dataset.swapTo);
+      cycleNextGame();
     });
   });
 
@@ -632,7 +696,7 @@ export function initLobbyUI({ onLaunchGame, onCleanupGames }) {
     try {
       await navigator.share({
         title: 'Join my Tabletop Arcade party!',
-        text: `Join Room ${formatRoomCode(netState.room.code)} for Exploding Kittens & UNO:`,
+        text: `Join Room ${formatRoomCode(netState.room.code)} for 6 tabletop party games:`,
         url
       });
     } catch (e) {}
@@ -648,17 +712,22 @@ export function initLobbyUI({ onLaunchGame, onCleanupGames }) {
   });
 
   // Launch Games from Hub
-  document.getElementById('btn-launch-ek').addEventListener('click', () => {
-    const participants = getActiveParticipants();
-    if (participants.length < 2) return;
-    closeParchmentHub();
-    onLaunchGame('ek', participants);
-  });
-  document.getElementById('btn-launch-uno').addEventListener('click', () => {
-    const participants = getActiveParticipants();
-    if (participants.length < 2) return;
-    closeParchmentHub();
-    onLaunchGame('uno', participants);
+  [
+    ['btn-launch-ek', 'ek'],
+    ['btn-launch-uno', 'uno'],
+    ['btn-launch-unonomercy', 'unonomercy'],
+    ['btn-launch-coup', 'coup'],
+    ['btn-launch-loveletter', 'loveletter'],
+    ['btn-launch-ludo', 'ludo']
+  ].forEach(([btnId, gameKey]) => {
+    const btn = document.getElementById(btnId);
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      const participants = getActiveParticipants();
+      if (participants.length < 2) return;
+      closeParchmentHub();
+      onLaunchGame(gameKey, participants);
+    });
   });
 
   // Legacy Manual Fallback Controls

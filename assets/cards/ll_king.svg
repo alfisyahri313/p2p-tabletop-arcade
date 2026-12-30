@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" role="img" aria-label="Love Letter King royal crown and scepter">
+  <defs><radialGradient id="bg" cx="50%" cy="46%" r="65%"><stop offset="0%" stop-color="#FFF5EA"/><stop offset="68%" stop-color="#F7DCC0"/><stop offset="100%" stop-color="#E7BA91"/></radialGradient></defs>
+  <rect width="240" height="200" fill="url(#bg)"/>
+  <g stroke="#3B1E0D" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- diagonal royal scepter -->
+    <line x1="56" y1="168" x2="188" y2="38" stroke="#C9923C" stroke-width="9"/>
+    <line x1="56" y1="168" x2="188" y2="38" stroke="#F7D36E" stroke-width="4"/>
+    <circle cx="188" cy="38" r="14" fill="#B82924"/>
+    <path d="M188 29l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" fill="#FFFDF5" stroke="none"/>
+    <!-- grand crown -->
+    <path d="M46 138 L42 74 L82 100 L114 48 L146 100 L182 74 L172 138 Q112 154 46 138z" fill="#F4C14B"/>
+    <path d="M52 126 Q112 140 166 126 L172 138 Q112 154 46 138z" fill="#D49422"/>
+    <circle cx="114" cy="46" r="8" fill="#FFF7DF"/>
+    <rect x="98" y="102" width="22" height="22" rx="4" transform="rotate(45 109 113)" fill="#B82924" stroke-width="3"/>
+  </g>
+</svg>

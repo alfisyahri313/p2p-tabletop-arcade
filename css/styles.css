@@ -907,7 +907,7 @@ body.in-game #btn-sound-toggle.is-muted {
 /* Collectible Game Shelf Grid */
 .shelf-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
   padding-top: 10px;
 }
@@ -1062,49 +1062,6 @@ body.in-game #btn-sound-toggle.is-muted {
   }
   .shelf-card-desc {
     font-size: 0.72rem;
-  }
-  /* 5th card (Ludo Arena) becomes compact full-width banner card on portrait mobile */
-  .shelf-card.shelf-card-wide-mobile {
-    grid-column: 1 / -1;
-    flex-direction: row;
-    text-align: left;
-    padding: 0 12px 0 0;
-    align-items: center;
-  }
-  .shelf-card.shelf-card-wide-mobile .shelf-card-tab {
-    left: 10px;
-    transform: none;
-    top: -10px;
-    border-radius: 8px;
-    padding: 1px 9px;
-    font-size: 0.66rem;
-  }
-  .shelf-card.shelf-card-wide-mobile .shelf-card-art {
-    width: 108px;
-    height: 76px;
-    aspect-ratio: auto;
-    border-radius: 13px 0 0 13px;
-    flex-shrink: 0;
-  }
-  .shelf-card.shelf-card-wide-mobile .shelf-card-art::after {
-    inset: 0 0 0 auto;
-    width: 28%;
-    height: 100%;
-    background: linear-gradient(90deg, rgba(255, 253, 246, 0) 0%, #fffdf6 100%);
-  }
-  .shelf-card.shelf-card-wide-mobile .shelf-card-content {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px 0 8px 10px;
-    gap: 8px;
-  }
-  .shelf-card.shelf-card-wide-mobile .shelf-card-cta {
-    margin-top: 0;
-    background: var(--sand-tab);
-    padding: 5px 11px;
-    font-size: 0.74rem;
-    flex-shrink: 0;
   }
 }
 
@@ -2292,7 +2249,476 @@ body.reduced-3d .deck-3d-wrap.deck-shuffling .deck-riffle-right { display: none;
     justify-content: space-between;
     gap: 8px;
   }
-  #uno-stack-subtext {
+  #uno-stack-subtext,
+  #unm-stack-subtext {
     display: none;
   }
+  #unm-stack-banner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+}
+
+/* =====================================================================
+   EXPANSION GAMES: UNO NO MERCY, COUP, LOVE LETTER, LUDO ARENA
+   ===================================================================== */
+
+/* Home Showcase extras for dynamic 6-game Swap Game cycler */
+.home-showcase-board-mini {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 3px;
+  padding: 6px;
+  background: #f5ebd2;
+}
+.home-showcase-board-mini span {
+  border-radius: 5px;
+  border: 1.5px solid #4a2511;
+}
+
+/* --- 1. UNO Show 'Em No Mercy --- */
+.card-wild-nm {
+  background: linear-gradient(145deg, #3c1412 0%, #1c0b0d 62%, #0e0608 100%);
+  border-color: #ffe3a3;
+}
+.unm-wild-oval {
+  background: linear-gradient(155deg, #2a1210 0%, #14080a 100%) !important;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45), 0 0 0 2px #f7c95c, 0 3px 6px rgba(0, 0, 0, 0.35) !important;
+}
+.unm-back {
+  background: linear-gradient(145deg, #7d1915 0%, #3d0d10 56%, #1c070a 100%);
+  border: 3.5px solid #ffe8bd;
+}
+.unm-back-frame {
+  position: absolute;
+  inset: 5px;
+  border-radius: 0.45rem;
+  border: 1.8px solid rgba(247, 198, 92, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: repeating-linear-gradient(-45deg, rgba(255, 190, 90, 0.06) 0px, rgba(255, 190, 90, 0.06) 3px, transparent 3px, transparent 8px);
+}
+.unm-back-oval {
+  width: 88%;
+  height: 58%;
+  background: radial-gradient(circle at 35% 30%, #ff7a45 0%, #b82924 58%, #5e0f0d 100%);
+  border-radius: 50%;
+  transform: rotate(-28deg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2.5px solid #f7c95c;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.52);
+}
+.unm-back-logo {
+  transform: rotate(28deg);
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 700;
+  color: #fff1b8;
+  text-shadow: -1.5px 1.5px 0 #1f0a06, 1px -1px 0 #1f0a06;
+  line-height: 0.92;
+  text-align: center;
+}
+.opp-mini-card.unm {
+  background: linear-gradient(145deg, #8c1e19 0%, #2d0b0d 100%);
+}
+.opp-mini-card.unm::after {
+  content: "";
+  position: absolute;
+  inset: 9px 4px;
+  border-radius: 50%;
+  background: #d84315;
+  border: 1px solid #f7c95c;
+  transform: rotate(-22deg);
+}
+.unm-mercy-bar {
+  width: min(86vw, 240px);
+  height: 9px;
+  border-radius: 9999px;
+  background: rgba(54, 24, 9, 0.55);
+  border: 1.5px solid rgba(235, 194, 114, 0.6);
+  overflow: hidden;
+  margin: 0 auto 4px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+.unm-mercy-fill {
+  height: 100%;
+  width: 28%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #27a488 0%, #e6b115 62%, #d84339 100%);
+  transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* --- 2. Coup: Bluff & Influence --- */
+.coup-card {
+  background: linear-gradient(180deg, #fffdf6 0%, #f1e3c4 100%);
+  border-color: #fff6e0;
+}
+.coup-card.is-lost {
+  filter: grayscale(0.75) brightness(0.8);
+}
+.coup-card-frame {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 3px;
+  border-radius: 0.45rem;
+  border: 2.5px solid var(--ek-accent, #7c3f14);
+  background: linear-gradient(180deg, #fffdf7 0%, #f7ebd2 100%);
+}
+.coup-lost-stamp {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(58, 16, 12, 0.48);
+  color: #ffe8d6;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.8);
+}
+.coup-mini-back {
+  display: inline-block;
+  width: 24px;
+  height: 34px;
+  border-radius: 5px;
+  border: 2px solid #fff3d6;
+  background: linear-gradient(145deg, #6e2a5c 0%, #3d1634 100%);
+  box-shadow: 2px 4px 7px rgba(24, 9, 2, 0.48);
+  position: relative;
+}
+.coup-mini-back::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 3px;
+  border: 1px solid rgba(247, 201, 92, 0.65);
+}
+.coup-mini-dead {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 34px;
+  border-radius: 5px;
+  border: 2px solid #a89278;
+  background: #dfd0b6;
+  color: #7d1915;
+  font-weight: 900;
+  font-size: 0.85rem;
+}
+.coup-action-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  max-width: 560px;
+}
+@media (max-width: 639px) {
+  .coup-action-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+}
+
+/* --- 3. Love Letter: Royal Court --- */
+.ll-printed-card {
+  background: linear-gradient(180deg, #fffdf8 0%, #f5e6cb 100%);
+  border-color: #fff8ea;
+}
+.ll-card-frame {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 3px;
+  border-radius: 0.45rem;
+  border: 2.5px solid var(--ek-accent, #8b3b4b);
+  background: #fffdf8;
+}
+.ll-rank-badge {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: var(--ek-accent, #8b3b4b);
+  color: #fffaf0;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+.ll-back {
+  background: linear-gradient(145deg, #8c2638 0%, #571522 60%, #3a0d16 100%);
+  border: 3.5px solid #fff8ea;
+}
+.ll-back-frame {
+  position: absolute;
+  inset: 5px;
+  border-radius: 0.45rem;
+  border: 1.8px solid rgba(247, 201, 92, 0.72);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px;
+  text-align: center;
+  background: repeating-linear-gradient(45deg, rgba(255, 224, 150, 0.05) 0px, rgba(255, 224, 150, 0.05) 2px, transparent 2px, transparent 8px);
+}
+.ll-wax-seal {
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 30%, #e04a42 0%, #9e1f18 70%, #6b110c 100%);
+  border: 2px solid #f7c95c;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fde8ab;
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.4);
+}
+.opp-mini-card.ll {
+  background: linear-gradient(145deg, #992a3d 0%, #4d121d 100%);
+}
+.opp-mini-card.ll::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  border-radius: 9999px;
+  transform: translate(-50%, -50%);
+  background: #f7c95c;
+  border: 1px solid #6b110c;
+}
+
+/* --- 4. Ludo Arena (Painted Wood 15x15 Board) --- */
+.ludo-board-frame {
+  position: relative;
+  width: min(92vw, 428px);
+  aspect-ratio: 1 / 1;
+  background: linear-gradient(145deg, #5e3116 0%, #3d1e0c 100%);
+  border: 4px solid #2b1407;
+  outline: 2.5px solid #e0b66d;
+  border-radius: 18px;
+  padding: 8px;
+  box-shadow: 0 14px 30px rgba(20, 8, 2, 0.62), inset 0 2px 4px rgba(255, 224, 165, 0.28);
+  flex-shrink: 0;
+}
+.ludo-board-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff9ec;
+  border: 2px solid #4a2511;
+}
+.ludo-grid {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(15, 1fr);
+  grid-template-rows: repeat(15, 1fr);
+  z-index: 1;
+}
+.ludo-cell {
+  border: 1px solid rgba(74, 37, 17, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fffbf0;
+  position: relative;
+}
+.ludo-cell.is-hidden-cell {
+  border: 0;
+  background: transparent;
+}
+.ludo-cell.lane-red { background: #e6554d; }
+.ludo-cell.lane-green { background: #2fb363; }
+.ludo-cell.lane-yellow { background: #f2ca3d; }
+.ludo-cell.lane-blue { background: #4783eb; }
+.ludo-star {
+  font-size: clamp(0.6rem, 2.2vw, 0.92rem);
+  color: #8c5a18;
+  line-height: 1;
+  opacity: 0.9;
+  pointer-events: none;
+}
+.ludo-cell.lane-red .ludo-star,
+.ludo-cell.lane-green .ludo-star,
+.ludo-cell.lane-blue .ludo-star {
+  color: #fff6d6;
+}
+.ludo-yard {
+  position: absolute;
+  width: 40%;
+  height: 40%;
+  z-index: 2;
+  padding: 0;
+  border: 2px solid #4a2511;
+}
+.ludo-yard-red { left: 0; top: 0; background: #cf2c24; }
+.ludo-yard-green { right: 0; top: 0; background: #179148; }
+.ludo-yard-yellow { right: 0; bottom: 0; background: #e6b115; }
+.ludo-yard-blue { left: 0; bottom: 0; background: #2464d9; }
+.ludo-yard-inner {
+  position: absolute;
+  inset: 16.67%;
+  background: #fffaf0;
+  border-radius: 14px;
+  border: 2.5px solid #4a2511;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  place-items: center;
+  box-shadow: inset 0 2px 6px rgba(59, 30, 13, 0.16);
+}
+.ludo-yard-slot {
+  width: 56%;
+  height: 56%;
+  border-radius: 9999px;
+  border: 2px solid rgba(59, 30, 13, 0.35);
+  background: rgba(242, 224, 182, 0.55);
+}
+.ludo-center-pinwheel {
+  position: absolute;
+  left: 40%;
+  top: 40%;
+  width: 20%;
+  height: 20%;
+  z-index: 2;
+  border: 2px solid #4a2511;
+  background: #fff9ec;
+}
+#ludo-pawns-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+.ludo-pawn {
+  position: absolute;
+  width: 6.2%;
+  height: 6.2%;
+  min-width: 18px;
+  min-height: 18px;
+  border-radius: 9999px;
+  transform: translate(-50%, -50%);
+  border: 2.5px solid #fffdf5;
+  outline: 2px solid #3b1e0d;
+  box-shadow: 0 3px 0 rgba(36, 14, 4, 0.55), 0 5px 10px rgba(0, 0, 0, 0.42), inset 0 3px 4px rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+  transition: left 0.28s cubic-bezier(0.22, 1, 0.36, 1), top 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.15s ease;
+  cursor: default;
+}
+.ludo-pawn.is-movable {
+  pointer-events: auto;
+  cursor: pointer;
+  animation: ludoPawnPulse 0.85s ease-in-out infinite;
+}
+@keyframes ludoPawnPulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(1.08); box-shadow: 0 0 0 3px #f7c95c, 0 4px 10px rgba(0, 0, 0, 0.5); }
+  50% { transform: translate(-50%, -58%) scale(1.22); box-shadow: 0 0 0 5px #ffe580, 0 8px 16px rgba(0, 0, 0, 0.58); }
+}
+
+.ludo-die-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.ludo-die-btn {
+  width: 74px;
+  height: 74px;
+  border-radius: 16px;
+  padding: 6px;
+  background: linear-gradient(145deg, #fffdf7 0%, #efdcb3 100%);
+  border: 3.5px solid #4a2511;
+  box-shadow: 0 6px 0 #2e1508, 0 12px 20px rgba(20, 8, 2, 0.5), inset 0 2px 3px rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.ludo-die-btn:disabled {
+  opacity: 0.75;
+  cursor: default;
+}
+.ludo-die-btn.is-roll-ready {
+  box-shadow: 0 0 0 4px #f7c95c, 0 6px 0 #2e1508, 0 14px 24px rgba(20, 8, 2, 0.55);
+  animation: domeArmedPulse 1.05s ease-in-out infinite;
+}
+.ludo-die-btn:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #2e1508, 0 5px 12px rgba(20, 8, 2, 0.45);
+}
+@keyframes diceTumble {
+  0% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-22deg) scale(1.12); }
+  55% { transform: rotate(26deg) scale(1.16); }
+  80% { transform: rotate(-10deg) scale(1.04); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+.ludo-die-btn.is-rolling {
+  animation: diceTumble 0.42s ease-in-out;
+}
+
+@media (max-width: 639px) {
+  .ludo-board-frame {
+    width: min(94vw, 356px);
+    padding: 6px;
+  }
+  .ludo-die-btn {
+    width: 64px;
+    height: 64px;
+  }
+  #ludo-roster-bar .opp-coaster-pill,
+  #unm-opponents-container .opp-coaster-pill,
+  #coup-opponents-container .opp-coaster-pill,
+  #ll-opponents-container .opp-coaster-pill {
+    max-width: 178px;
+    font-size: 0.74rem;
+    padding: 3px 10px;
+  }
+  .ll-card-frame .ek-card-title {
+    font-size: 7.7px;
+  }
+}
+
+#unm-deck-wrap .deck-count-tag {
+  right: -24px;
 }

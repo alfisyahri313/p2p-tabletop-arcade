@@ -36,7 +36,7 @@ export function initVisualFX() {
     toggleBtn.addEventListener('click', () => {
       visualFX.reduced3D = !visualFX.reduced3D;
       syncReduced3DUI();
-      ['ek-local-hand', 'local-hand-container'].forEach((id) => {
+      ['ek-local-hand', 'local-hand-container', 'unm-local-hand'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) applyHandFanLayout(el, el.children.length);
       });
@@ -47,7 +47,7 @@ export function initVisualFX() {
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
-      ['ek-local-hand', 'local-hand-container'].forEach((id) => {
+      ['ek-local-hand', 'local-hand-container', 'unm-local-hand'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) applyHandFanLayout(el, el.children.length);
       });
@@ -275,6 +275,22 @@ export function createBackCardClone(gameType) {
           <path d="M4 18c0-6 5-10 14-10s14 4 14 10H4z"></path>
           <path d="M9 11L7 3l7 5zM27 11l2-8-7 5z"></path>
         </svg>
+      </div>
+    `;
+  } else if (gameType === 'unm') {
+    div.className = 'game-card unm-back card-size-pile flex items-center justify-center';
+    div.innerHTML = `
+      <div class="card-linen-grain"></div>
+      <div class="unm-back-frame">
+        <div class="unm-back-oval"><span class="unm-back-logo">NO<br/>MERCY</span></div>
+      </div>
+    `;
+  } else if (gameType === 'll') {
+    div.className = 'game-card ll-back card-size-pile flex items-center justify-center';
+    div.innerHTML = `
+      <div class="card-linen-grain"></div>
+      <div class="ll-back-frame">
+        <span class="ll-wax-seal">♥</span>
       </div>
     `;
   } else {

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" role="img" aria-label="Coup Assassin hood and curved dagger">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="46%" r="65%">
+      <stop offset="0%" stop-color="#EEF0F3"/><stop offset="65%" stop-color="#D4D8DF"/><stop offset="100%" stop-color="#B0B7C4"/>
+    </radialGradient>
+    <linearGradient id="blade" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8FAFC"/><stop offset="100%" stop-color="#94A3B8"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="200" fill="url(#bg)"/>
+  <circle cx="120" cy="104" r="68" fill="#1F2937" opacity="0.08"/>
+  <!-- hood cloak silhouette -->
+  <g stroke="#2F1608" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M56 178 Q58 92 104 38 Q126 24 148 48 Q184 94 186 178 Z" fill="#3B353E"/>
+    <path d="M84 152 Q78 86 116 58 Q154 80 150 152 Q118 164 84 152z" fill="#1C1920"/>
+    <!-- faint sharp glint eyes -->
+    <path d="M98 102 L110 105" stroke="#F7C95C" stroke-width="3.2" fill="none"/>
+    <path d="M138 102 L126 105" stroke="#F7C95C" stroke-width="3.2" fill="none"/>
+  </g>
+  <!-- gleaming curved dagger -->
+  <g transform="translate(124 134) rotate(-32)" stroke="#2F1608" stroke-width="3.8" stroke-linejoin="round">
+    <path d="M-8 0 Q24 -10 66 -2 Q32 14 -8 10 Z" fill="url(#blade)"/>
+    <path d="M-12 -14 h8 v36 h-8 z" fill="#C9923C"/>
+    <rect x="-42" y="-3" width="30" height="14" rx="4" fill="#6E2421"/>
+    <circle cx="-46" cy="4" r="6" fill="#C9923C"/>
+  </g>
+  <path d="M188 54l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#FFFDF5" stroke="#3B1E0D" stroke-width="1.5"/>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" role="img" aria-label="Love Letter Guard helmet and halberd">
+  <defs><radialGradient id="bg" cx="50%" cy="46%" r="65%"><stop offset="0%" stop-color="#EEF3F9"/><stop offset="68%" stop-color="#CFD9E8"/><stop offset="100%" stop-color="#AEBDD4"/></radialGradient></defs>
+  <rect width="240" height="200" fill="url(#bg)"/>
+  <g stroke="#3B1E0D" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <line x1="68" y1="176" x2="174" y2="30" stroke="#7A4824" stroke-width="8"/>
+    <path d="M168 24 L198 46 L176 74 Q158 58 156 44 Z" fill="#CBD5E1"/>
+    <path d="M114 48 Q126 16 154 34 Q142 46 130 58 Z" fill="#B82924"/>
+    <path d="M84 148 Q72 86 120 62 Q168 86 156 148 Q120 162 84 148z" fill="#E2E8F0"/>
+    <path d="M88 106 H152 M120 106 V154" stroke="#3B1E0D" stroke-width="5"/>
+    <rect x="94" y="102" width="52" height="10" rx="4" fill="#3B1E0D"/>
+    <path d="M98 118 H114 M126 118 H142" stroke="#64748B" stroke-width="3"/>
+  </g>
+</svg>

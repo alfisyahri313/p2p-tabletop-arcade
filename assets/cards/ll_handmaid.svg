@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" role="img" aria-label="Love Letter Handmaid golden protective shield">
+  <defs><radialGradient id="bg" cx="50%" cy="46%" r="65%"><stop offset="0%" stop-color="#EEF9F4"/><stop offset="68%" stop-color="#C8EBDC"/><stop offset="100%" stop-color="#9FD6C0"/></radialGradient></defs>
+  <rect width="240" height="200" fill="url(#bg)"/>
+  <g stroke="#3B1E0D" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- soft flowing ribbon behind -->
+    <path d="M38 118 Q120 156 202 118 L194 136 Q120 172 46 136 Z" fill="#F2E2BA"/>
+    <!-- golden shield -->
+    <path d="M120 26 L176 48 V102 Q176 148 120 174 Q64 148 64 102 V48 Z" fill="#F4C14B"/>
+    <path d="M120 40 L162 56 V100 Q162 136 120 158 Q78 136 78 100 V56 Z" fill="#FFF7DF" stroke="#14745E" stroke-width="3.5"/>
+    <path d="M120 66 l7 16 17 2-13 12 3 18-14-9-14 9 3-18-13-12 17-2z" fill="#14745E" stroke-width="2.5"/>
+  </g>
+</svg>

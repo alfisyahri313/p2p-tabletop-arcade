@@ -141,6 +141,26 @@ export const soundFX = {
 
   win() {
     [523, 659, 784, 1046].forEach((f, i) => this.playTone(f, 'triangle', 0.2, 0.14, i * 0.1));
+  },
+
+  diceRoll() {
+    for (let i = 0; i < 4; i++) {
+      this.playNoise({
+        duration: 0.045,
+        filterType: 'bandpass',
+        freqStart: 900 + i * 180,
+        freqEnd: 480,
+        q: 2.1,
+        gain: 0.14,
+        delay: i * 0.065
+      });
+    }
+    this.playTone(190, 'triangle', 0.07, 0.09, 0.26, 95);
+  },
+
+  coinClink() {
+    this.playTone(1480, 'sine', 0.09, 0.09, 0, 1520);
+    this.playTone(2180, 'triangle', 0.14, 0.06, 0.035, 2120);
   }
 };
 

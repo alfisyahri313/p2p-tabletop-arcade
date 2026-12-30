@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" role="img" aria-label="Love Letter Countess velvet fan and pearl brooch">
+  <defs><radialGradient id="bg" cx="50%" cy="46%" r="65%"><stop offset="0%" stop-color="#F7F0FF"/><stop offset="68%" stop-color="#E3D0F7"/><stop offset="100%" stop-color="#C8ACEA"/></radialGradient></defs>
+  <rect width="240" height="200" fill="url(#bg)"/>
+  <g stroke="#3B1E0D" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- open folding fan -->
+    <path d="M120 156 L36 86 Q120 22 204 86 Z" fill="#8B3A7A"/>
+    <path d="M120 156 L54 78 M120 156 L86 58 M120 156 L120 50 M120 156 L154 58 M120 156 L186 78" stroke="#F7C95C" stroke-width="2.8"/>
+    <path d="M36 86 Q120 22 204 86" fill="none" stroke="#F7C95C" stroke-width="5"/>
+    <!-- pearl tassel brooch -->
+    <ellipse cx="120" cy="146" rx="18" ry="22" fill="#F4C14B"/>
+    <ellipse cx="120" cy="146" rx="10" ry="13" fill="#FFFDF5" stroke="#9A6030" stroke-width="2.4"/>
+    <circle cx="120" cy="176" r="6" fill="#B82924"/>
+  </g>
+</svg>

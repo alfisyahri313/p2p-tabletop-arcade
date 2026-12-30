@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" role="img" aria-label="Coup Contessa rose mask and shield">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="46%" r="65%">
+      <stop offset="0%" stop-color="#FFF0F2"/><stop offset="65%" stop-color="#F7CFD6"/><stop offset="100%" stop-color="#E7AEBA"/>
+    </radialGradient>
+  </defs>
+  <rect width="240" height="200" fill="url(#bg)"/>
+  <!-- protective royal crest shield -->
+  <g stroke="#3B1E0D" stroke-width="4.5" stroke-linejoin="round">
+    <path d="M120 34 L176 52 V106 Q176 150 120 174 Q64 150 64 106 V52 Z" fill="#B82924"/>
+    <path d="M120 46 L164 60 V104 Q164 140 120 160 Q76 140 76 104 V60 Z" fill="#E6545B" stroke="#F7C95C" stroke-width="3"/>
+  </g>
+  <!-- gold masquerade mask -->
+  <g stroke="#3B1E0D" stroke-width="4" stroke-linejoin="round" transform="translate(120 98)">
+    <path d="M-54 -14 Q-28 -30 0 -10 Q28 -30 54 -14 Q48 22 18 14 Q0 4 -18 14 Q-48 22 -54 -14z" fill="#F6CA5E"/>
+    <ellipse cx="-24" cy="-4" rx="11" ry="7" fill="#3B1E0D"/>
+    <ellipse cx="24" cy="-4" rx="11" ry="7" fill="#3B1E0D"/>
+    <path d="M0 -8l3 6 6 2-6 2-3 6-3-6-6-2 6-2z" fill="#FFFDF5" stroke-width="2"/>
+  </g>
+  <!-- crimson rose accent -->
+  <g transform="translate(166 138)" stroke="#3B1E0D" stroke-width="3.2">
+    <ellipse cx="-12" cy="8" rx="10" ry="5" transform="rotate(-24 -12 8)" fill="#2D8A56"/>
+    <circle cx="0" cy="0" r="14" fill="#DC2626"/>
+    <path d="M-6 -2 Q0 -9 6 -2 Q6 6 -4 6 Q-9 0 -2 -4" fill="none" stroke="#FCA5A5" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+</svg>

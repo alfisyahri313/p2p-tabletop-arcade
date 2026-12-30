@@ -690,8 +690,10 @@ export function ekApplyClientState(state) {
   }
 
   document.body.classList.add('in-game');
-  document.getElementById('lobby-view').classList.add('hidden');
-  document.getElementById('uno-game-view').classList.add('hidden');
+  ['lobby-view', 'uno-game-view', 'unm-game-view', 'coup-game-view', 'll-game-view', 'ludo-game-view'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('hidden');
+  });
   document.getElementById('ek-game-view').classList.remove('hidden');
 
   const isMyTurn = state.currentTurnPlayerId === state.yourPlayerId && state.yourAlive && !state.winnerId;
