@@ -91,8 +91,15 @@ export function renderGuestStatus() {
     joinBtn.textContent = '⚡ Join Party Room';
     disconnectBtn.classList.add('hidden');
   } else if (gp.status === 'connecting') {
+    const stageText = gp.stage === 'signaling'
+      ? `Connecting to signaling server for <strong>${formatRoomCode(gp.roomCode)}</strong>...`
+      : gp.stage === 'dialing'
+        ? `Found signaling — dialing room <strong>${formatRoomCode(gp.roomCode)}</strong>...`
+        : gp.stage === 'ice_checking'
+          ? `Negotiating direct P2P with room <strong>${formatRoomCode(gp.roomCode)}</strong>...`
+          : `Connecting to room <strong>${formatRoomCode(gp.roomCode)}</strong>...`;
     statusEl.className = 'rounded-xl border border-sky-500/40 bg-sky-950/60 text-sky-200 px-3.5 py-2.5 text-xs sm:text-sm font-semibold flex items-center gap-2';
-    statusEl.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-ping shrink-0"></span><span>Connecting to room <strong>${formatRoomCode(gp.roomCode)}</strong>...</span>`;
+    statusEl.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-ping shrink-0"></span><span>${stageText}</span>`;
     joinBtn.disabled = true;
     joinBtn.textContent = 'Connecting...';
     disconnectBtn.classList.remove('hidden');

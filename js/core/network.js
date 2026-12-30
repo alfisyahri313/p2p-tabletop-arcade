@@ -9,8 +9,11 @@ import { showToast, encodeSignalToken, decodeSignalToken } from './utils.js';
 export const RTC_CONFIG = {
   iceServers: [
     { urls: 'stun:stun.l.google.com:19302' },
-    { urls: 'stun:stun1.l.google.com:19302' }
-  ]
+    { urls: 'stun:stun1.l.google.com:19302' },
+    { urls: 'stun:stun2.l.google.com:19302' },
+    { urls: 'stun:stun.cloudflare.com:3478' }
+  ],
+  iceCandidatePoolSize: 10
 };
 
 const ROOM_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -61,7 +64,8 @@ export const netState = {
     code: '',
     status: 'idle', // 'idle' | 'creating' | 'ready' | 'unavailable' | 'error'
     errorMsg: '',
-    peer: null
+    peer: null,
+    keepaliveTimer: null
   },
   guestSlots: [
     { slotIndex: 0, playerId: 'p2', label: 'Player 2', pc: null, dc: null, peerConn: null, transport: null, status: 'empty', offerCode: '', guestName: '' },
@@ -77,6 +81,7 @@ export const netState = {
     roomCode: '',
     hostName: '',
     status: 'idle', // 'idle' | 'gathering' | 'connecting' | 'connected' | 'unavailable' | 'error'
+    stage: '', // 'signaling' | 'dialing' | 'ice_checking' | 'ice_failed' | 'connected'
     errorMsg: '',
     connectTimer: null
   }
@@ -135,7 +140,38 @@ export function disconnectHostSlot(slotIndex) {
   handlers.onLobbyChange();
 }
 
+function clearHostKeepalive() {
+  if (netState.room.keepaliveTimer) {
+    clearInterval(netState.room.keepaliveTimer);
+    netState.room.keepaliveTimer = null;
+  }
+}
+
+function tryReconnectHostPeer() {
+  const peer = netState.room.peer;
+  if (!peer || peer.destroyed) return;
+  if (peer.disconnected) {
+    try {
+      peer.reconnect();
+    } catch (e) {}
+  }
+}
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && netState.mode === 'host') {
+      tryReconnectHostPeer();
+    }
+  });
+}
+if (typeof window !== 'undefined') {
+  window.addEventListener('online', () => {
+    if (netState.mode === 'host') tryReconnectHostPeer();
+  });
+}
+
 export function hostCloseRoom() {
+  clearHostKeepalive();
   netState.guestSlots.forEach((slot) => {
     if (slot.peerConn) {
       try { slot.peerConn.close(); } catch (e) {}
@@ -156,6 +192,7 @@ export function hostCloseRoom() {
 }
 
 export function hostStartQuickRoom(retryCount = 0) {
+  clearHostKeepalive();
   if (netState.room.peer) {
     try { netState.room.peer.destroy(); } catch (e) {}
     netState.room.peer = null;
@@ -179,7 +216,7 @@ export function hostStartQuickRoom(retryCount = 0) {
   try {
     peer = new window.Peer(PEER_PREFIX + code.toLowerCase(), {
       config: RTC_CONFIG,
-      debug: 0
+      debug: 1
     });
   } catch (err) {
     console.error(err);
@@ -196,6 +233,17 @@ export function hostStartQuickRoom(retryCount = 0) {
     netState.room.status = 'ready';
     netState.room.errorMsg = '';
     handlers.onLobbyChange();
+
+    clearHostKeepalive();
+    netState.room.keepaliveTimer = setInterval(() => {
+      if (netState.room.peer !== peer || peer.destroyed) {
+        clearHostKeepalive();
+        return;
+      }
+      if (peer.disconnected) {
+        try { peer.reconnect(); } catch (e) {}
+      }
+    }, 10000);
   });
 
   peer.on('connection', (conn) => {
@@ -216,6 +264,18 @@ export function hostStartQuickRoom(retryCount = 0) {
     const metaName = conn.metadata && conn.metadata.name ? String(conn.metadata.name).trim() : '';
     slot.guestName = (metaName || slot.label).slice(0, 16);
     handlers.onLobbyChange();
+
+    const watchHostIce = () => {
+      const pc = conn.peerConnection;
+      if (!pc) return;
+      pc.addEventListener('iceconnectionstatechange', () => {
+        if (slot.peerConn !== conn) return;
+        if (pc.iceConnectionState === 'failed') {
+          showToast(`Direct P2P to ${slot.guestName} blocked by NAT/firewall. Try same Wi-Fi or Manual Fallback.`, 'warn');
+        }
+      });
+    };
+    setTimeout(watchHostIce, 0);
 
     conn.on('open', () => {
       if (slot.peerConn !== conn) return;
@@ -255,7 +315,7 @@ export function hostStartQuickRoom(retryCount = 0) {
 
   peer.on('disconnected', () => {
     if (netState.room.peer !== peer || peer.destroyed) return;
-    try { peer.reconnect(); } catch (e) {}
+    setTimeout(() => tryReconnectHostPeer(), 800);
   });
 
   peer.on('error', (err) => {
@@ -302,6 +362,7 @@ export function guestDisconnect(silent = false) {
   gp.transport = null;
   gp.hostName = '';
   gp.status = 'idle';
+  gp.stage = '';
   gp.errorMsg = '';
   if (!silent) handlers.onGuestStatusChange();
 }
@@ -327,13 +388,14 @@ export function guestJoinByRoomCode(rawCode) {
   }
 
   netState.guestPeer.status = 'connecting';
+  netState.guestPeer.stage = 'signaling';
   handlers.onGuestStatusChange();
 
   let peer;
   try {
     peer = new window.Peer(undefined, {
       config: RTC_CONFIG,
-      debug: 0
+      debug: 1
     });
   } catch (err) {
     console.error(err);
@@ -346,15 +408,25 @@ export function guestJoinByRoomCode(rawCode) {
   netState.guestPeer.peer = peer;
   netState.guestPeer.connectTimer = setTimeout(() => {
     if (netState.guestPeer.peer !== peer || netState.guestPeer.status === 'connected') return;
+    const stage = netState.guestPeer.stage;
     guestDisconnect(true);
     netState.guestPeer.roomCode = code;
     netState.guestPeer.status = 'error';
-    netState.guestPeer.errorMsg = `Timed out connecting to room ${formatRoomCode(code)}. Check the code or try Manual Fallback.`;
+    if (stage === 'signaling') {
+      netState.guestPeer.errorMsg = `Signaling server (0.peerjs.com) timed out. Check your internet connection or expand Manual Fallback below.`;
+    } else if (stage === 'ice_checking' || stage === 'ice_failed') {
+      netState.guestPeer.errorMsg = `Direct P2P to room ${formatRoomCode(code)} was blocked by NAT/mobile carrier firewall (no TURN relay). Connect both devices to the same Wi-Fi or use Manual Fallback.`;
+    } else {
+      netState.guestPeer.errorMsg = `Room ${formatRoomCode(code)} did not respond in time. Make sure the Host tab is open and active, then retry.`;
+    }
     handlers.onGuestStatusChange();
-  }, 12000);
+  }, 25000);
 
   peer.on('open', () => {
     if (netState.guestPeer.peer !== peer) return;
+    netState.guestPeer.stage = 'dialing';
+    handlers.onGuestStatusChange();
+
     const conn = peer.connect(PEER_PREFIX + code.toLowerCase(), {
       reliable: true,
       serialization: 'json',
@@ -363,10 +435,37 @@ export function guestJoinByRoomCode(rawCode) {
     netState.guestPeer.peerConn = conn;
     netState.guestPeer.transport = 'peerjs';
 
+    const attachIceDiagnostics = () => {
+      const pc = conn.peerConnection;
+      if (!pc || netState.guestPeer.peerConn !== conn) return;
+      if (pc.iceConnectionState === 'checking') {
+        netState.guestPeer.stage = 'ice_checking';
+        handlers.onGuestStatusChange();
+      }
+      pc.addEventListener('iceconnectionstatechange', () => {
+        if (netState.guestPeer.peerConn !== conn || netState.guestPeer.status === 'connected') return;
+        const iceState = pc.iceConnectionState;
+        if (iceState === 'checking') {
+          netState.guestPeer.stage = 'ice_checking';
+          handlers.onGuestStatusChange();
+        } else if (iceState === 'failed') {
+          clearGuestTimer();
+          guestDisconnect(true);
+          netState.guestPeer.roomCode = code;
+          netState.guestPeer.stage = 'ice_failed';
+          netState.guestPeer.status = 'error';
+          netState.guestPeer.errorMsg = `Direct P2P to room ${formatRoomCode(code)} was blocked by NAT/firewall (symmetric NAT or cellular CGNAT). Try connecting both devices to the same Wi-Fi.`;
+          handlers.onGuestStatusChange();
+        }
+      });
+    };
+    setTimeout(attachIceDiagnostics, 0);
+
     conn.on('open', () => {
       if (netState.guestPeer.peerConn !== conn) return;
       clearGuestTimer();
       netState.guestPeer.status = 'connected';
+      netState.guestPeer.stage = 'connected';
       netState.guestPeer.errorMsg = '';
       showToast('Connected to party room!', 'success');
       conn.send({ type: 'HELLO', name: netState.localName });
@@ -413,6 +512,11 @@ export function guestJoinByRoomCode(rawCode) {
       netState.guestPeer.errorMsg = `Could not connect to room ${formatRoomCode(code)}.`;
       handlers.onGuestStatusChange();
     });
+  });
+
+  peer.on('disconnected', () => {
+    if (netState.guestPeer.peer !== peer || peer.destroyed || netState.guestPeer.status === 'connected') return;
+    try { peer.reconnect(); } catch (e) {}
   });
 
   peer.on('error', (err) => {
