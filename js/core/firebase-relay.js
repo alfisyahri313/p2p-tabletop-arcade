@@ -19,9 +19,11 @@ import {
   getDoc,
   getFirestore,
   onSnapshot,
+  query,
   serverTimestamp,
   setDoc,
-  updateDoc
+  updateDoc,
+  where
 } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
 
 let app = null;
@@ -227,8 +229,11 @@ export function fbSubscribeHostRoom(roomCode, { onRoomData, onGuestAction, onErr
     }
   );
 
+  const hostUid = auth && auth.currentUser ? auth.currentUser.uid : '';
+  const actionsQuery = query(makeActionsCol(roomCode), where('hostUid', '==', hostUid));
+
   const unsubActions = onSnapshot(
-    makeActionsCol(roomCode),
+    actionsQuery,
     (snap) => {
       snap.docChanges().forEach((change) => {
         if (change.type !== 'added') return;

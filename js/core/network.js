@@ -302,8 +302,9 @@ export async function hostStartQuickRoom(retryCount = 0) {
     },
     onError: (err) => {
       console.error('Host room subscription error:', err);
+      const codeHint = err && err.code ? ` (${err.code})` : '';
       netState.room.status = 'error';
-      netState.room.errorMsg = 'Lost sync with Firebase room. Try New Code.';
+      netState.room.errorMsg = `Lost sync with Firebase room${codeHint}. Try New Code.`;
       handlers.onLobbyChange();
     }
   });
