@@ -4,7 +4,7 @@
 import { initAudioToggle } from './core/audio.js';
 import { initVisualFX } from './core/fx.js';
 import { showToast } from './core/utils.js';
-import { netState, registerNetworkHandlers } from './core/network.js';
+import { netState, registerNetworkHandlers, setRoomGameStatus } from './core/network.js';
 import {
   ekApplyClientState,
   ekCleanupTimers,
@@ -33,6 +33,9 @@ import {
 import { initShowcaseUI } from './ui/showcase.js';
 
 function launchGame(gameKey, participants) {
+  if (netState.mode === 'host') {
+    setRoomGameStatus('playing', gameKey);
+  }
   if (gameKey === 'ek') {
     ekInitMatch(participants, true);
   } else if (gameKey === 'uno') {

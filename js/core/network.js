@@ -1,10 +1,24 @@
 /**
- * Persistent serverless WebRTC manager supporting:
- * 1. Primary PeerJS Quick-Join via 6-char room code / invite link / QR code
- * 2. Offline / firewall Manual SDP copy-paste fallback
+ * Persistent multiplayer room manager supporting:
+ * 1. Primary Firebase Firestore real-time relay (6-char room code / invite link / QR code)
+ *    — works over standard HTTPS/443 across Wi-Fi, 4G/5G CGNAT, and symmetric NATs with ZERO timeouts.
+ * 2. Offline / firewall Manual WebRTC SDP copy-paste fallback.
  * Both transports expose identical sendToHost / broadcastToGuests APIs.
  */
 import { showToast, encodeSignalToken, decodeSignalToken } from './utils.js';
+import {
+  fbCloseAndDeleteRoom,
+  fbCreateRoom,
+  fbJoinRoom,
+  fbKickGuestFromRoom,
+  fbLeaveRoom,
+  fbSendGuestAction,
+  fbSubscribeGuestRoom,
+  fbSubscribeHostRoom,
+  fbUpdateRoomStatus,
+  fbWritePlayerState,
+  signInWithGoogleForParty
+} from './firebase-relay.js';
 
 export const RTC_CONFIG = {
   iceServers: [
@@ -17,7 +31,6 @@ export const RTC_CONFIG = {
 };
 
 const ROOM_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-const PEER_PREFIX = 'pta-arcade-v1-';
 
 export function generateRoomCode() {
   const bytes = new Uint8Array(6);
@@ -62,28 +75,27 @@ export const netState = {
   localName: 'Player 1',
   room: {
     code: '',
-    status: 'idle', // 'idle' | 'creating' | 'ready' | 'unavailable' | 'error'
+    status: 'idle', // 'idle' | 'signing_in' | 'creating' | 'ready' | 'unavailable' | 'error'
     errorMsg: '',
-    peer: null,
-    keepaliveTimer: null
+    unsub: null,
+    stateSeq: { p2: 0, p3: 0, p4: 0 }
   },
   guestSlots: [
-    { slotIndex: 0, playerId: 'p2', label: 'Player 2', pc: null, dc: null, peerConn: null, transport: null, status: 'empty', offerCode: '', guestName: '' },
-    { slotIndex: 1, playerId: 'p3', label: 'Player 3', pc: null, dc: null, peerConn: null, transport: null, status: 'empty', offerCode: '', guestName: '' },
-    { slotIndex: 2, playerId: 'p4', label: 'Player 4', pc: null, dc: null, peerConn: null, transport: null, status: 'empty', offerCode: '', guestName: '' }
+    { slotIndex: 0, playerId: 'p2', label: 'Player 2', pc: null, dc: null, uid: '', transport: null, status: 'empty', offerCode: '', guestName: '' },
+    { slotIndex: 1, playerId: 'p3', label: 'Player 3', pc: null, dc: null, uid: '', transport: null, status: 'empty', offerCode: '', guestName: '' },
+    { slotIndex: 2, playerId: 'p4', label: 'Player 4', pc: null, dc: null, uid: '', transport: null, status: 'empty', offerCode: '', guestName: '' }
   ],
   guestPeer: {
     pc: null,
     dc: null,
-    peer: null,
-    peerConn: null,
+    unsub: null,
     transport: null,
     roomCode: '',
+    hostUid: '',
     hostName: '',
-    status: 'idle', // 'idle' | 'gathering' | 'connecting' | 'connected' | 'unavailable' | 'error'
-    stage: '', // 'signaling' | 'dialing' | 'ice_checking' | 'ice_failed' | 'connected'
-    errorMsg: '',
-    connectTimer: null
+    status: 'idle', // 'idle' | 'signing_in' | 'gathering' | 'connecting' | 'connected' | 'unavailable' | 'error'
+    stage: '',
+    errorMsg: ''
   }
 };
 
@@ -107,7 +119,7 @@ function parseIncoming(raw) {
 function resetSlot(slot) {
   slot.pc = null;
   slot.dc = null;
-  slot.peerConn = null;
+  slot.uid = '';
   slot.transport = null;
   slot.status = 'empty';
   slot.offerCode = '';
@@ -117,8 +129,10 @@ function resetSlot(slot) {
 function sendOnSlot(slot, payload) {
   if (slot.status !== 'connected') return;
   try {
-    if (slot.transport === 'peerjs' && slot.peerConn && slot.peerConn.open) {
-      slot.peerConn.send(payload);
+    if (slot.transport === 'firebase' && netState.room.code && slot.uid) {
+      const nextSeq = (netState.room.stateSeq[slot.playerId] || 0) + 1;
+      netState.room.stateSeq[slot.playerId] = nextSeq;
+      fbWritePlayerState(netState.room.code, slot.playerId, slot.uid, payload, nextSeq);
     } else if (slot.dc && slot.dc.readyState === 'open') {
       slot.dc.send(JSON.stringify(payload));
     }
@@ -127,84 +141,129 @@ function sendOnSlot(slot, payload) {
   }
 }
 
+export function setRoomGameStatus(status, activeGame = '') {
+  if (netState.mode === 'host' && netState.room.code && netState.room.status === 'ready') {
+    fbUpdateRoomStatus(netState.room.code, status, activeGame);
+  }
+}
+
 export function disconnectHostSlot(slotIndex) {
   const slot = netState.guestSlots[slotIndex];
   if (!slot) return;
-  if (slot.peerConn) {
-    try { slot.peerConn.close(); } catch (e) {}
-  }
+  const wasFirebase = slot.transport === 'firebase';
+  const guestUid = slot.uid;
+  const playerId = slot.playerId;
+
   if (slot.pc) {
     try { slot.pc.close(); } catch (e) {}
   }
   resetSlot(slot);
   handlers.onLobbyChange();
-}
 
-function clearHostKeepalive() {
-  if (netState.room.keepaliveTimer) {
-    clearInterval(netState.room.keepaliveTimer);
-    netState.room.keepaliveTimer = null;
+  if (wasFirebase && netState.room.code && guestUid) {
+    fbKickGuestFromRoom(netState.room.code, guestUid, playerId);
   }
-}
-
-function tryReconnectHostPeer() {
-  const peer = netState.room.peer;
-  if (!peer || peer.destroyed) return;
-  if (peer.disconnected) {
-    try {
-      peer.reconnect();
-    } catch (e) {}
-  }
-}
-
-if (typeof document !== 'undefined') {
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && netState.mode === 'host') {
-      tryReconnectHostPeer();
-    }
-  });
-}
-if (typeof window !== 'undefined') {
-  window.addEventListener('online', () => {
-    if (netState.mode === 'host') tryReconnectHostPeer();
-  });
 }
 
 export function hostCloseRoom() {
-  clearHostKeepalive();
+  if (netState.room.unsub) {
+    try { netState.room.unsub(); } catch (e) {}
+    netState.room.unsub = null;
+  }
+
+  const seatedPids = netState.guestSlots
+    .filter((s) => s.transport === 'firebase' && s.status === 'connected')
+    .map((s) => s.playerId);
+
+  const oldCode = netState.room.code;
+
   netState.guestSlots.forEach((slot) => {
-    if (slot.peerConn) {
-      try { slot.peerConn.close(); } catch (e) {}
-    }
     if (slot.pc) {
       try { slot.pc.close(); } catch (e) {}
     }
     resetSlot(slot);
   });
 
-  if (netState.room.peer) {
-    try { netState.room.peer.destroy(); } catch (e) {}
-    netState.room.peer = null;
-  }
   netState.room.code = '';
   netState.room.status = 'idle';
   netState.room.errorMsg = '';
+  netState.room.stateSeq = { p2: 0, p3: 0, p4: 0 };
+
+  if (oldCode) {
+    fbCloseAndDeleteRoom(oldCode, seatedPids).catch(() => {});
+  }
 }
 
-export function hostStartQuickRoom(retryCount = 0) {
-  clearHostKeepalive();
-  if (netState.room.peer) {
-    try { netState.room.peer.destroy(); } catch (e) {}
-    netState.room.peer = null;
+function formatAuthError(err) {
+  const code = err && err.code ? err.code : '';
+  if (code === 'auth/popup-blocked') {
+    return 'Popup blocked — allow popups for this site and click Host/Join again.';
   }
+  if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+    return 'Google Sign-In was cancelled. Tap again when ready to host or join.';
+  }
+  if (code === 'auth/unauthorized-domain') {
+    return 'This domain is not yet authorized for Google Sign-In. Wait ~60s and reload.';
+  }
+  return err && err.message ? err.message : 'Unable to sign in with Google.';
+}
+
+function syncHostSlotsFromRoomDoc(roomData) {
+  if (!roomData) return;
+  const playersMap = roomData.players || {};
+  const seatUids = Array.isArray(roomData.seatUids) ? roomData.seatUids : [];
+  const activeGuestUids = seatUids.filter((uid) => uid !== roomData.hostUid);
+
+  // Track previous connected guest UIDs for join/leave toasts
+  const prevByUid = new Map();
+  netState.guestSlots.forEach((s) => {
+    if (s.transport === 'firebase' && s.uid) prevByUid.set(s.uid, s.guestName);
+  });
+
+  // Reset firebase-managed slots only (preserve any manual WebRTC fallback seats)
+  netState.guestSlots.forEach((slot) => {
+    if (slot.transport === 'firebase') resetSlot(slot);
+  });
+
+  activeGuestUids.forEach((uid) => {
+    const entry = playersMap[uid];
+    if (!entry || !entry.playerId) return;
+    const slot = netState.guestSlots.find((s) => s.playerId === entry.playerId);
+    if (!slot) return;
+    slot.transport = 'firebase';
+    slot.uid = uid;
+    slot.status = 'connected';
+    slot.guestName = String(entry.name || slot.label).slice(0, 16);
+
+    if (!prevByUid.has(uid)) {
+      showToast(`${slot.guestName} (${slot.label}) joined the party!`, 'success');
+    }
+    prevByUid.delete(uid);
+  });
+
+  // Notify for guests who left
+  prevByUid.forEach((oldName) => {
+    showToast(`${oldName || 'A player'} left the room.`, 'error');
+  });
+
+  handlers.onLobbyChange();
+}
+
+export async function hostStartQuickRoom(retryCount = 0) {
+  hostCloseRoom();
 
   const code = generateRoomCode();
   netState.room.code = code;
   netState.room.errorMsg = '';
+  netState.room.status = 'signing_in';
+  handlers.onLobbyChange();
 
-  if (typeof window.Peer !== 'function') {
-    netState.room.status = 'unavailable';
-    netState.room.errorMsg = 'Quick-Join signaling is unavailable on this network — use Manual Fallback below.';
+  try {
+    await signInWithGoogleForParty();
+  } catch (err) {
+    console.error('Host Google Sign-In error:', err);
+    netState.room.status = 'error';
+    netState.room.errorMsg = formatAuthError(err);
     handlers.onLobbyChange();
     return;
   }
@@ -212,162 +271,75 @@ export function hostStartQuickRoom(retryCount = 0) {
   netState.room.status = 'creating';
   handlers.onLobbyChange();
 
-  let peer;
   try {
-    peer = new window.Peer(PEER_PREFIX + code.toLowerCase(), {
-      config: RTC_CONFIG,
-      debug: 1
-    });
+    await fbCreateRoom(code, netState.localName);
   } catch (err) {
-    console.error(err);
-    netState.room.status = 'unavailable';
-    netState.room.errorMsg = 'Could not initialize PeerJS Quick-Join — use Manual Fallback below.';
+    if (err && err.code === 'ROOM_EXISTS' && retryCount < 3) {
+      return hostStartQuickRoom(retryCount + 1);
+    }
+    console.error('Firebase room create error:', err);
+    netState.room.status = 'error';
+    netState.room.errorMsg = err && err.message
+      ? `Could not create room: ${err.message}`
+      : 'Could not create party room. Try New Code or Manual Fallback.';
     handlers.onLobbyChange();
     return;
   }
 
-  netState.room.peer = peer;
+  netState.room.status = 'ready';
+  netState.room.errorMsg = '';
+  netState.room.stateSeq = { p2: 0, p3: 0, p4: 0 };
 
-  peer.on('open', () => {
-    if (netState.room.peer !== peer) return;
-    netState.room.status = 'ready';
-    netState.room.errorMsg = '';
-    handlers.onLobbyChange();
-
-    clearHostKeepalive();
-    netState.room.keepaliveTimer = setInterval(() => {
-      if (netState.room.peer !== peer || peer.destroyed) {
-        clearHostKeepalive();
-        return;
-      }
-      if (peer.disconnected) {
-        try { peer.reconnect(); } catch (e) {}
-      }
-    }, 10000);
-  });
-
-  peer.on('connection', (conn) => {
-    const slot = netState.guestSlots.find((s) => s.status === 'empty');
-    if (!slot) {
-      conn.on('open', () => {
-        try { conn.send({ type: 'ROOM_FULL' }); } catch (e) {}
-        setTimeout(() => {
-          try { conn.close(); } catch (e) {}
-        }, 250);
-      });
-      return;
-    }
-
-    slot.peerConn = conn;
-    slot.transport = 'peerjs';
-    slot.status = 'connecting';
-    const metaName = conn.metadata && conn.metadata.name ? String(conn.metadata.name).trim() : '';
-    slot.guestName = (metaName || slot.label).slice(0, 16);
-    handlers.onLobbyChange();
-
-    const watchHostIce = () => {
-      const pc = conn.peerConnection;
-      if (!pc) return;
-      pc.addEventListener('iceconnectionstatechange', () => {
-        if (slot.peerConn !== conn) return;
-        if (pc.iceConnectionState === 'failed') {
-          showToast(`Direct P2P to ${slot.guestName} blocked by NAT/firewall. Try same Wi-Fi or Manual Fallback.`, 'warn');
-        }
-      });
-    };
-    setTimeout(watchHostIce, 0);
-
-    conn.on('open', () => {
-      if (slot.peerConn !== conn) return;
-      slot.status = 'connected';
-      handlers.onLobbyChange();
-      showToast(`${slot.guestName} (${slot.label}) joined the party!`, 'success');
-      sendOnSlot(slot, {
-        type: 'WELCOME',
-        assignedPlayerId: slot.playerId,
-        hostName: netState.localName
-      });
-    });
-
-    conn.on('data', (raw) => {
-      try {
-        const msg = parseIncoming(raw);
-        handlers.onHostMessage(slot.playerId, msg);
-      } catch (e) {
-        console.error('Malformed PeerJS message from guest', e);
-      }
-    });
-
-    const handleDrop = () => {
-      if (slot.peerConn !== conn) return;
-      const wasConnected = slot.status === 'connected';
-      const oldName = slot.guestName || slot.label;
-      resetSlot(slot);
-      handlers.onLobbyChange();
-      if (wasConnected) {
-        showToast(`${oldName} left the room.`, 'error');
-      }
-    };
-
-    conn.on('close', handleDrop);
-    conn.on('error', handleDrop);
-  });
-
-  peer.on('disconnected', () => {
-    if (netState.room.peer !== peer || peer.destroyed) return;
-    setTimeout(() => tryReconnectHostPeer(), 800);
-  });
-
-  peer.on('error', (err) => {
-    if (netState.room.peer !== peer) return;
-    if (err && err.type === 'unavailable-id' && retryCount < 3) {
-      hostStartQuickRoom(retryCount + 1);
-      return;
-    }
-    console.error('PeerJS host error:', err);
-    if (err && (err.type === 'network' || err.type === 'server-error' || err.type === 'socket-error' || err.type === 'socket-closed')) {
-      netState.room.status = 'unavailable';
-      netState.room.errorMsg = 'Signaling server unreachable — expand Manual Fallback below.';
-    } else {
+  netState.room.unsub = fbSubscribeHostRoom(code, {
+    onRoomData: (roomData) => {
+      if (netState.room.code !== code) return;
+      if (!roomData) return;
+      syncHostSlotsFromRoomDoc(roomData);
+    },
+    onGuestAction: (playerId, msg) => {
+      if (netState.room.code !== code) return;
+      handlers.onHostMessage(playerId, msg);
+    },
+    onError: (err) => {
+      console.error('Host room subscription error:', err);
       netState.room.status = 'error';
-      netState.room.errorMsg = `Room error: ${err && err.message ? err.message : 'Unable to open room'}. Try New Code or Manual Fallback.`;
+      netState.room.errorMsg = 'Lost sync with Firebase room. Try New Code.';
+      handlers.onLobbyChange();
     }
-    handlers.onLobbyChange();
   });
+
+  handlers.onLobbyChange();
+  showToast(`Room ${formatRoomCode(code)} is live!`, 'success');
 }
 
-function clearGuestTimer() {
-  if (netState.guestPeer.connectTimer) {
-    clearTimeout(netState.guestPeer.connectTimer);
-    netState.guestPeer.connectTimer = null;
-  }
-}
-
-export function guestDisconnect(silent = false) {
-  clearGuestTimer();
+export async function guestDisconnect(silent = false) {
   const gp = netState.guestPeer;
-  if (gp.peerConn) {
-    try { gp.peerConn.close(); } catch (e) {}
+  if (gp.unsub) {
+    try { gp.unsub(); } catch (e) {}
+    gp.unsub = null;
   }
-  if (gp.peer) {
-    try { gp.peer.destroy(); } catch (e) {}
-  }
+  const oldRoomCode = gp.roomCode;
+  const wasFirebase = gp.transport === 'firebase' && gp.status === 'connected';
+
   if (gp.pc) {
     try { gp.pc.close(); } catch (e) {}
   }
   gp.pc = null;
   gp.dc = null;
-  gp.peer = null;
-  gp.peerConn = null;
   gp.transport = null;
+  gp.hostUid = '';
   gp.hostName = '';
   gp.status = 'idle';
   gp.stage = '';
   gp.errorMsg = '';
+
+  if (wasFirebase && oldRoomCode) {
+    fbLeaveRoom(oldRoomCode).catch(() => {});
+  }
   if (!silent) handlers.onGuestStatusChange();
 }
 
-export function guestJoinByRoomCode(rawCode) {
+export async function guestJoinByRoomCode(rawCode) {
   const code = normalizeRoomCode(rawCode);
   if (code.length !== 6) {
     netState.guestPeer.status = 'error';
@@ -376,165 +348,98 @@ export function guestJoinByRoomCode(rawCode) {
     return;
   }
 
-  guestDisconnect(true);
+  await guestDisconnect(true);
   netState.guestPeer.roomCode = code;
   netState.guestPeer.errorMsg = '';
-
-  if (typeof window.Peer !== 'function') {
-    netState.guestPeer.status = 'unavailable';
-    netState.guestPeer.errorMsg = 'Quick-Join signaling is unavailable on this network — expand Manual Fallback below.';
-    handlers.onGuestStatusChange();
-    return;
-  }
-
   netState.guestPeer.status = 'connecting';
-  netState.guestPeer.stage = 'signaling';
+  netState.guestPeer.stage = 'signing_in';
   handlers.onGuestStatusChange();
 
-  let peer;
   try {
-    peer = new window.Peer(undefined, {
-      config: RTC_CONFIG,
-      debug: 1
-    });
+    await signInWithGoogleForParty();
   } catch (err) {
-    console.error(err);
-    netState.guestPeer.status = 'unavailable';
-    netState.guestPeer.errorMsg = 'Could not initialize PeerJS Quick-Join — expand Manual Fallback below.';
+    console.error('Guest Google Sign-In error:', err);
+    netState.guestPeer.status = 'error';
+    netState.guestPeer.stage = '';
+    netState.guestPeer.errorMsg = formatAuthError(err);
     handlers.onGuestStatusChange();
     return;
   }
 
-  netState.guestPeer.peer = peer;
-  netState.guestPeer.connectTimer = setTimeout(() => {
-    if (netState.guestPeer.peer !== peer || netState.guestPeer.status === 'connected') return;
-    const stage = netState.guestPeer.stage;
-    guestDisconnect(true);
-    netState.guestPeer.roomCode = code;
+  netState.guestPeer.stage = 'joining';
+  handlers.onGuestStatusChange();
+
+  let joined;
+  try {
+    joined = await fbJoinRoom(code, netState.localName);
+  } catch (err) {
+    console.error('Firebase join error:', err);
     netState.guestPeer.status = 'error';
-    if (stage === 'signaling') {
-      netState.guestPeer.errorMsg = `Signaling server (0.peerjs.com) timed out. Check your internet connection or expand Manual Fallback below.`;
-    } else if (stage === 'ice_checking' || stage === 'ice_failed') {
-      netState.guestPeer.errorMsg = `Direct P2P to room ${formatRoomCode(code)} was blocked by NAT/mobile carrier firewall (no TURN relay). Connect both devices to the same Wi-Fi or use Manual Fallback.`;
+    netState.guestPeer.stage = '';
+    const errCode = err && err.code ? err.code : '';
+    if (errCode === 'ROOM_NOT_FOUND') {
+      netState.guestPeer.errorMsg = `Room ${formatRoomCode(code)} not found. Double-check the code with the Host.`;
+    } else if (errCode === 'ROOM_CLOSED') {
+      netState.guestPeer.errorMsg = `Room ${formatRoomCode(code)} has already been closed.`;
+    } else if (errCode === 'ROOM_FULL') {
+      netState.guestPeer.errorMsg = `Room ${formatRoomCode(code)} is full (max 4 players).`;
+    } else if (errCode === 'GAME_IN_PROGRESS') {
+      netState.guestPeer.errorMsg = `Room ${formatRoomCode(code)} is currently in a match. Wait for the Host to return to the lobby.`;
+    } else if (errCode === 'IS_HOST') {
+      netState.guestPeer.errorMsg = `You are already the Host of room ${formatRoomCode(code)}. Open a different account/device to join as a guest.`;
     } else {
-      netState.guestPeer.errorMsg = `Room ${formatRoomCode(code)} did not respond in time. Make sure the Host tab is open and active, then retry.`;
+      netState.guestPeer.errorMsg = `Unable to join room: ${err && err.message ? err.message : 'connection error'}.`;
     }
     handlers.onGuestStatusChange();
-  }, 25000);
+    return;
+  }
 
-  peer.on('open', () => {
-    if (netState.guestPeer.peer !== peer) return;
-    netState.guestPeer.stage = 'dialing';
-    handlers.onGuestStatusChange();
+  netState.localPlayerId = joined.playerId;
+  netState.guestPeer.transport = 'firebase';
+  netState.guestPeer.hostUid = joined.hostUid;
+  netState.guestPeer.hostName = joined.hostName || 'Host';
+  netState.guestPeer.status = 'connected';
+  netState.guestPeer.stage = 'connected';
+  netState.guestPeer.errorMsg = '';
 
-    const conn = peer.connect(PEER_PREFIX + code.toLowerCase(), {
-      reliable: true,
-      serialization: 'json',
-      metadata: { name: netState.localName }
-    });
-    netState.guestPeer.peerConn = conn;
-    netState.guestPeer.transport = 'peerjs';
-
-    const attachIceDiagnostics = () => {
-      const pc = conn.peerConnection;
-      if (!pc || netState.guestPeer.peerConn !== conn) return;
-      if (pc.iceConnectionState === 'checking') {
-        netState.guestPeer.stage = 'ice_checking';
+  netState.guestPeer.unsub = fbSubscribeGuestRoom(code, joined.playerId, {
+    onRoomData: (roomData) => {
+      if (netState.guestPeer.roomCode !== code) return;
+      if (!roomData || roomData.status === 'closed') {
+        const wasConnected = netState.guestPeer.status === 'connected';
+        guestDisconnect(true);
+        if (wasConnected) {
+          showToast('Host closed the party room.', 'error');
+          handlers.onReturnToLobby();
+        }
         handlers.onGuestStatusChange();
+        return;
       }
-      pc.addEventListener('iceconnectionstatechange', () => {
-        if (netState.guestPeer.peerConn !== conn || netState.guestPeer.status === 'connected') return;
-        const iceState = pc.iceConnectionState;
-        if (iceState === 'checking') {
-          netState.guestPeer.stage = 'ice_checking';
-          handlers.onGuestStatusChange();
-        } else if (iceState === 'failed') {
-          clearGuestTimer();
-          guestDisconnect(true);
-          netState.guestPeer.roomCode = code;
-          netState.guestPeer.stage = 'ice_failed';
-          netState.guestPeer.status = 'error';
-          netState.guestPeer.errorMsg = `Direct P2P to room ${formatRoomCode(code)} was blocked by NAT/firewall (symmetric NAT or cellular CGNAT). Try connecting both devices to the same Wi-Fi.`;
-          handlers.onGuestStatusChange();
-        }
-      });
-    };
-    setTimeout(attachIceDiagnostics, 0);
-
-    conn.on('open', () => {
-      if (netState.guestPeer.peerConn !== conn) return;
-      clearGuestTimer();
-      netState.guestPeer.status = 'connected';
-      netState.guestPeer.stage = 'connected';
-      netState.guestPeer.errorMsg = '';
-      showToast('Connected to party room!', 'success');
-      conn.send({ type: 'HELLO', name: netState.localName });
-      handlers.onGuestStatusChange();
-    });
-
-    conn.on('data', (raw) => {
-      try {
-        const msg = parseIncoming(raw);
-        if (msg.type === 'ROOM_FULL') {
-          guestDisconnect(true);
-          netState.guestPeer.roomCode = code;
-          netState.guestPeer.status = 'error';
-          netState.guestPeer.errorMsg = `Room ${formatRoomCode(code)} is full (max 4 players).`;
-          handlers.onGuestStatusChange();
-          return;
-        }
-        if (msg.type === 'WELCOME' && msg.hostName) {
-          netState.guestPeer.hostName = msg.hostName;
-          handlers.onGuestStatusChange();
-        }
-        handlers.onGuestMessage(msg);
-      } catch (e) {
-        console.error('Bad PeerJS message from host', e);
-      }
-    });
-
-    conn.on('close', () => {
-      if (netState.guestPeer.peerConn !== conn) return;
-      const wasConnected = netState.guestPeer.status === 'connected';
-      guestDisconnect(true);
-      if (wasConnected) {
-        showToast('Disconnected from Host.', 'error');
+      // Detect if Host kicked this guest
+      const myUid = joined.user.uid;
+      if (Array.isArray(roomData.seatUids) && !roomData.seatUids.includes(myUid)) {
+        guestDisconnect(true);
+        showToast('You were removed from the room by the Host.', 'warn');
         handlers.onReturnToLobby();
+        handlers.onGuestStatusChange();
+        return;
+      }
+      if (roomData.hostName) {
+        netState.guestPeer.hostName = roomData.hostName;
       }
       handlers.onGuestStatusChange();
-    });
-
-    conn.on('error', (err) => {
-      if (netState.guestPeer.peerConn !== conn) return;
-      clearGuestTimer();
-      console.error('PeerJS guest connection error:', err);
-      netState.guestPeer.status = 'error';
-      netState.guestPeer.errorMsg = `Could not connect to room ${formatRoomCode(code)}.`;
-      handlers.onGuestStatusChange();
-    });
-  });
-
-  peer.on('disconnected', () => {
-    if (netState.guestPeer.peer !== peer || peer.destroyed || netState.guestPeer.status === 'connected') return;
-    try { peer.reconnect(); } catch (e) {}
-  });
-
-  peer.on('error', (err) => {
-    if (netState.guestPeer.peer !== peer) return;
-    clearGuestTimer();
-    console.error('PeerJS guest error:', err);
-    if (err && err.type === 'peer-unavailable') {
-      netState.guestPeer.status = 'error';
-      netState.guestPeer.errorMsg = `Room ${formatRoomCode(code)} not found. Double-check the code or make sure Host is online.`;
-    } else if (err && (err.type === 'network' || err.type === 'server-error' || err.type === 'socket-error' || err.type === 'socket-closed')) {
-      netState.guestPeer.status = 'unavailable';
-      netState.guestPeer.errorMsg = 'Signaling server unreachable — expand Manual Fallback below.';
-    } else {
-      netState.guestPeer.status = 'error';
-      netState.guestPeer.errorMsg = `Unable to join: ${err && err.message ? err.message : 'connection failed'}.`;
+    },
+    onStateMessage: (msg) => {
+      if (netState.guestPeer.roomCode !== code) return;
+      handlers.onGuestMessage(msg);
+    },
+    onError: (err) => {
+      console.error('Guest room subscription error:', err);
     }
-    handlers.onGuestStatusChange();
   });
+
+  showToast(`Joined ${joined.hostName}'s party room!`, 'success');
+  handlers.onGuestStatusChange();
 }
 
 // --------------------------------------------------------------------------
@@ -731,8 +636,8 @@ export async function guestCreateReply(offerToken) {
 export function sendToHost(payload) {
   const gp = netState.guestPeer;
   try {
-    if (gp.transport === 'peerjs' && gp.peerConn && gp.peerConn.open) {
-      gp.peerConn.send(payload);
+    if (gp.transport === 'firebase' && gp.roomCode && gp.hostUid) {
+      fbSendGuestAction(gp.roomCode, gp.hostUid, netState.localPlayerId, payload);
     } else if (gp.dc && gp.dc.readyState === 'open') {
       gp.dc.send(JSON.stringify(payload));
     }

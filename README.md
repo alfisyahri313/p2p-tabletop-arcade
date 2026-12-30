@@ -17,9 +17,9 @@ Serverless WebRTC peer-to-peer tabletop card arcade playable right in the browse
 - Synthesized paper-on-felt Web Audio sound effects (snap, slide, flip, riffle shuffle, rumble).
 
 ## How to Play Multiplayer (2–4 Players)
-1. **Host:** Enter your name and click **Host Arcade Room** to get a 6-character **Room Code** (e.g., `K7M-9P2`), a **1-Click Invite Link**, and a scannable **QR Code**.
-2. **Guests:** Scan the QR code, open the invite link (`?room=CODE`), or enter the 6-character Room Code and tap **Join Party Room** — connects automatically via PeerJS signaling.
-3. **Play:** Launch Exploding Kittens or UNO Classic in the same persistent room. If a strict firewall blocks signaling, expand **Offline / Manual WebRTC Fallback** to use direct copy-paste codes.
+1. **Host:** Enter your name and click **Host Arcade Room** (1-tap Google Sign-In) to get a 6-character **Room Code** (e.g., `K7M-9P2`), a **1-Click Invite Link**, and a scannable **QR Code**.
+2. **Guests:** Scan the QR code, open the invite link (`?room=CODE`), or enter the 6-character Room Code and tap **Join Party Room** — connects reliably over **Firebase Firestore real-time sync** across Wi-Fi, 4G, and 5G (no NAT/ICE timeouts).
+3. **Play:** Launch Exploding Kittens or UNO Classic in the same persistent room. An offline **Manual WebRTC Fallback** is also available for direct copy-paste SDP connections.
 
 ## Project Structure
 ```text

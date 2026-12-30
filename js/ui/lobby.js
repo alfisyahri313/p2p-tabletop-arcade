@@ -16,7 +16,8 @@ import {
   hostGenerateInvite,
   hostStartQuickRoom,
   netState,
-  normalizeRoomCode
+  normalizeRoomCode,
+  setRoomGameStatus
 } from '../core/network.js';
 
 let lobbyCallbacks = {
@@ -91,17 +92,15 @@ export function renderGuestStatus() {
     joinBtn.textContent = '⚡ Join Party Room';
     disconnectBtn.classList.add('hidden');
   } else if (gp.status === 'connecting') {
-    const stageText = gp.stage === 'signaling'
-      ? `Connecting to signaling server for <strong>${formatRoomCode(gp.roomCode)}</strong>...`
-      : gp.stage === 'dialing'
-        ? `Found signaling — dialing room <strong>${formatRoomCode(gp.roomCode)}</strong>...`
-        : gp.stage === 'ice_checking'
-          ? `Negotiating direct P2P with room <strong>${formatRoomCode(gp.roomCode)}</strong>...`
-          : `Connecting to room <strong>${formatRoomCode(gp.roomCode)}</strong>...`;
+    const stageText = gp.stage === 'signing_in'
+      ? 'Signing in with Google...'
+      : gp.stage === 'joining'
+        ? `Joining room <strong>${formatRoomCode(gp.roomCode)}</strong>...`
+        : `Connecting to room <strong>${formatRoomCode(gp.roomCode)}</strong>...`;
     statusEl.className = 'rounded-xl border border-sky-500/40 bg-sky-950/60 text-sky-200 px-3.5 py-2.5 text-xs sm:text-sm font-semibold flex items-center gap-2';
     statusEl.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-ping shrink-0"></span><span>${stageText}</span>`;
     joinBtn.disabled = true;
-    joinBtn.textContent = 'Connecting...';
+    joinBtn.textContent = gp.stage === 'signing_in' ? 'Sign In...' : 'Joining...';
     disconnectBtn.classList.remove('hidden');
   } else if (gp.status === 'connected') {
     const hostLabel = gp.hostName ? `${gp.hostName}'s Room` : `Room ${formatRoomCode(gp.roomCode)}`;
@@ -131,6 +130,7 @@ export function returnRoomToHub() {
   lobbyCallbacks.onCleanupGames();
   netState.activeGame = null;
   if (netState.mode === 'host') {
+    setRoomGameStatus('lobby', '');
     broadcastToGuests(() => ({ type: 'RETURN_TO_HUB' }));
   }
   returnToLobbyView();
@@ -194,6 +194,10 @@ export function renderHostLobby() {
     if (status === 'ready') {
       pill.textContent = '● Room Live — Ready for Friends';
       pill.className = 'px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-bold';
+      errEl.classList.add('hidden');
+    } else if (status === 'signing_in') {
+      pill.textContent = '◌ Signing in with Google...';
+      pill.className = 'px-2.5 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-200 text-[11px] font-bold';
       errEl.classList.add('hidden');
     } else if (status === 'creating') {
       pill.textContent = '◌ Opening Room...';
@@ -298,7 +302,7 @@ export function renderHostLobby() {
     card.className = 'bg-slate-950/85 border border-slate-800 rounded-xl p-4 flex flex-col justify-between gap-3';
 
     if (slot.status === 'connected') {
-      const modeTag = slot.transport === 'peerjs' ? 'Quick-Join Active' : 'Manual WebRTC Active';
+      const modeTag = slot.transport === 'firebase' ? 'Firebase Live Sync' : 'Manual WebRTC Active';
       card.innerHTML = `
         <div class="flex items-center justify-between">
           <span class="text-xs font-black uppercase text-emerald-400">${slot.label}</span>
