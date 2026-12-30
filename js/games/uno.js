@@ -431,8 +431,8 @@ function unoFormatCardName(card) {
 
 function unoCreateCardEl(card, { size = 'hand', playable = true, onClick = null } = {}) {
   const sizeClasses = size === 'pile' || size === 'flight'
-    ? 'w-24 h-36 sm:w-28 sm:h-40 shrink-0'
-    : 'w-20 h-32 sm:w-24 sm:h-36 shrink-0';
+    ? 'card-size-pile shrink-0'
+    : 'card-size-hand shrink-0';
 
   const colorClass = `card-${card.color}`;
   const textClass = card.color === 'wild' ? 'text-slate-900' : `text-uno-${card.color}`;
@@ -452,11 +452,11 @@ function unoCreateCardEl(card, { size = 'hand', playable = true, onClick = null 
     <div class="card-sheen"></div>
     <div class="uno-card-inner">
       ${bgLayer}
-      <span class="absolute top-1 left-1.5 text-xs sm:text-sm font-black text-white drop-shadow z-10">${cornerContent}</span>
+      <span class="absolute top-1.5 left-1.5 text-[10.5px] sm:text-xs font-black leading-none text-white drop-shadow z-10">${cornerContent}</span>
       <div class="uno-oval">
         <span class="uno-oval-content ${textClass} text-2xl sm:text-3xl">${centerContent}</span>
       </div>
-      <span class="absolute bottom-1 right-1.5 text-xs sm:text-sm font-black text-white drop-shadow rotate-180 z-10">${cornerContent}</span>
+      <span class="absolute bottom-1.5 right-1.5 text-[10.5px] sm:text-xs font-black leading-none text-white drop-shadow rotate-180 z-10">${cornerContent}</span>
     </div>
   `;
 
@@ -490,6 +490,7 @@ export function unoApplyClientState(state) {
     triggerDeckRiffle('uno-deck-wrap');
   }
 
+  document.body.classList.add('in-game');
   document.getElementById('lobby-view').classList.add('hidden');
   document.getElementById('ek-game-view').classList.add('hidden');
   document.getElementById('uno-game-view').classList.remove('hidden');
@@ -498,9 +499,9 @@ export function unoApplyClientState(state) {
   const activePlayer = state.playersSummary.find((p) => p.id === state.currentTurnPlayerId);
   const pendingDraw = state.pendingDraw || 0;
   const pendingDrawType = state.pendingDrawType || null;
-  const glowHex = UNO_GLOW_HEX[state.activeColor] || '#ef4444';
+  const glowHex = UNO_GLOW_HEX[state.activeColor] || '#c9372c';
 
-  // Ambient tabletop color glow & orbital direction ring
+  // Tinted direction ring on shared linen mat
   const tableMat = document.getElementById('uno-table-mat');
   if (tableMat) tableMat.style.setProperty('--uno-glow-color', glowHex);
   const orbitRing = document.getElementById('uno-orbit-ring');
@@ -515,49 +516,49 @@ export function unoApplyClientState(state) {
 
   document.getElementById('action-log-banner').textContent = state.lastLog;
   document.getElementById('game-mode-badge').textContent =
-    netState.mode === 'solo' ? 'House Rules • Bots' : `House Rules (${state.playersSummary.length}P)`;
+    netState.mode === 'solo' ? 'House Rules · Bots' : `House Rules (${state.playersSummary.length}P)`;
 
-  // Opponents with mini fanned card backs
+  // Compact cream & wood opponent coasters with bare-wood fanned card backs
   const oppContainer = document.getElementById('opponents-container');
   oppContainer.innerHTML = '';
   const opponents = state.playersSummary.filter((p) => p.id !== state.yourPlayerId);
-  oppContainer.className = `grid gap-2 ${opponents.length === 1 ? 'grid-cols-1 max-w-md mx-auto w-full' : opponents.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`;
+  oppContainer.className = 'opp-seats-grid';
 
   opponents.forEach((opp) => {
     const isTurn = opp.id === state.currentTurnPlayerId && !state.winnerId;
-    const card = document.createElement('div');
-    card.dataset.unoOppId = opp.id;
-    card.className = `bg-slate-900/85 border ${isTurn ? 'border-amber-400 active-turn-ring' : 'border-white/10'} rounded-xl px-3 py-2 flex items-center justify-between gap-2 transition`;
-    card.innerHTML = `
-      <div class="min-w-0">
-        <div class="flex items-center gap-1.5">
-          <span class="font-extrabold text-xs sm:text-sm text-white truncate">${opp.name}</span>
-          ${opp.calledUno && opp.cardCount === 1 ? '<span class="px-1.5 py-0.5 text-[9px] font-black rounded bg-amber-400 text-slate-950">UNO!</span>' : ''}
-        </div>
-        <div class="text-[11px] text-slate-400">Score: <strong class="text-slate-200">${opp.score}</strong></div>
+    const seat = document.createElement('div');
+    seat.dataset.unoOppId = opp.id;
+    seat.className = `opp-coaster-seat ${isTurn ? 'is-turn' : ''}`;
+    const unoTag = opp.calledUno && opp.cardCount === 1
+      ? '<span class="px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-[#b82924] text-[#fffaf0]">UNO</span>'
+      : '';
+    seat.innerHTML = `
+      <div class="opp-coaster-pill">
+        <span class="truncate">${opp.name} · ${opp.cardCount}</span>
+        ${unoTag}
       </div>
       ${renderMiniOpponentFan(opp.cardCount, 'uno')}
     `;
-    oppContainer.appendChild(card);
+    oppContainer.appendChild(seat);
   });
 
   const turnPill = document.getElementById('turn-indicator-pill');
   if (state.winnerId) {
     const w = state.playersSummary.find((p) => p.id === state.winnerId);
-    turnPill.textContent = `🏆 ${w ? w.name : 'Winner'} Won!`;
-    turnPill.className = 'px-4 py-1.5 rounded-full bg-amber-400 text-slate-950 text-xs sm:text-sm font-black shadow-lg';
+    turnPill.textContent = `${w ? w.name : 'Winner'} Won!`;
+    turnPill.className = 'parchment-ribbon is-my-turn';
   } else if (isMyTurn) {
-    turnPill.textContent = '⭐ YOUR TURN!';
-    turnPill.className = 'px-4 py-1.5 rounded-full bg-amber-400 text-slate-950 text-xs sm:text-sm font-black shadow-lg animate-pulse';
+    turnPill.textContent = pendingDraw > 0 ? `Your Turn · Stack +${pendingDraw} or Draw` : 'Your Turn · Play or Draw';
+    turnPill.className = pendingDraw > 0 ? 'parchment-ribbon is-danger' : 'parchment-ribbon is-my-turn';
   } else {
-    turnPill.textContent = `⏳ ${activePlayer ? activePlayer.name : 'Opponent'}'s Turn`;
-    turnPill.className = 'px-4 py-1.5 rounded-full bg-slate-900/90 border border-white/15 text-slate-200 text-xs sm:text-sm font-extrabold';
+    turnPill.textContent = `${activePlayer ? activePlayer.name : 'Opponent'}'s Turn`;
+    turnPill.className = 'parchment-ribbon';
   }
 
-  const colorMap = { red: 'bg-red-500', yellow: 'bg-yellow-400', green: 'bg-green-500', blue: 'bg-blue-500' };
-  document.getElementById('active-color-dot').className = `w-3.5 h-3.5 rounded-full border border-white ${colorMap[state.activeColor] || 'bg-red-500'}`;
+  const colorMap = { red: 'bg-[#cf2c24]', yellow: 'bg-[#e6b115]', green: 'bg-[#179148]', blue: 'bg-[#2464d9]' };
+  document.getElementById('active-color-dot').className = `w-3 h-3 rounded-full border border-[#3b1e0d] ${colorMap[state.activeColor] || 'bg-[#cf2c24]'}`;
   document.getElementById('active-color-label').textContent = state.activeColor.toUpperCase();
-  document.getElementById('direction-label').textContent = state.direction === 1 ? '↻ Clockwise' : '↺ Counter-Clockwise';
+  document.getElementById('direction-label').textContent = state.direction === 1 ? '↻ Clockwise' : '↺ Counter';
 
   // House Rules Active Stack Banner & Accept Button
   const stackBanner = document.getElementById('uno-stack-alert-banner');
@@ -566,7 +567,7 @@ export function unoApplyClientState(state) {
 
   if (pendingDraw > 0 && !state.winnerId) {
     stackBanner.classList.remove('hidden');
-    document.getElementById('uno-stack-badge').textContent = `⚠️ STACK ACTIVE: +${pendingDraw} CARDS`;
+    document.getElementById('uno-stack-badge').textContent = `Stack Active: +${pendingDraw} Cards`;
     const ruleHint = pendingDrawType === 'wild4'
       ? 'Only Wild +4 can stack on +4!'
       : 'Stack ANY +2 or Wild +4 to pass it on!';
@@ -577,18 +578,18 @@ export function unoApplyClientState(state) {
     if (isMyTurn) {
       acceptPenaltyBtn.classList.remove('hidden');
       acceptPenaltyBtn.textContent = `Accept & Draw +${pendingDraw}`;
-      drawPileLabel.textContent = `Draw +${pendingDraw} Penalty`;
-      drawPileLabel.className = 'text-[11px] font-black text-rose-300';
+      drawPileLabel.textContent = `Draw +${pendingDraw}`;
+      drawPileLabel.className = 'mat-caption-pill text-[#a5241d] border-[#a5241d]';
     } else {
       acceptPenaltyBtn.classList.add('hidden');
       drawPileLabel.textContent = 'Draw Pile';
-      drawPileLabel.className = 'text-[11px] font-bold text-slate-300';
+      drawPileLabel.className = 'mat-caption-pill';
     }
   } else {
     stackBanner.classList.add('hidden');
     acceptPenaltyBtn.classList.add('hidden');
     drawPileLabel.textContent = 'Draw Pile';
-    drawPileLabel.className = 'text-[11px] font-bold text-slate-300';
+    drawPileLabel.className = 'mat-caption-pill';
   }
 
   // Physical 3D Stacked Draw Deck
@@ -777,9 +778,9 @@ export function unoApplyClientState(state) {
     board.innerHTML = [...state.playersSummary]
       .sort((a, b) => b.score - a.score)
       .map((p, idx) => `
-        <div class="flex items-center justify-between py-1 border-b border-slate-800/80 last:border-0">
-          <span class="font-bold text-white">${idx + 1}. ${p.name}</span>
-          <span class="font-black text-amber-400">${p.score} pts</span>
+        <div class="flex items-center justify-between py-1.5 border-b border-dashed border-[#c9ac82] last:border-0">
+          <span class="font-display font-bold text-[#3b1e0d]">${idx + 1}. ${p.name}</span>
+          <span class="font-display font-bold text-[#14745e]">${p.score} pts</span>
         </div>
       `).join('');
 

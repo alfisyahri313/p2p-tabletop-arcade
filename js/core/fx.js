@@ -17,10 +17,15 @@ export const inFlightDiscardIds = new Set();
 
 function syncReduced3DUI() {
   document.body.classList.toggle('reduced-3d', visualFX.reduced3D);
+  const toggleBtn = document.getElementById('btn-3d-toggle');
   const label = document.getElementById('fx3d-label');
-  const icon = document.getElementById('fx3d-icon');
+  if (toggleBtn) {
+    toggleBtn.classList.toggle('is-flat-mode', visualFX.reduced3D);
+    toggleBtn.title = visualFX.reduced3D
+      ? '3D Card Effects: Off (Flat 2D mode)'
+      : '3D Card Effects: On (tap for Flat 2D)';
+  }
   if (label) label.textContent = visualFX.reduced3D ? '2D Flat' : '3D On';
-  if (icon) icon.textContent = visualFX.reduced3D ? '▭' : '✨';
 }
 
 export function initVisualFX() {
@@ -122,22 +127,16 @@ export function applyHandFanLayout(handEl, count) {
   const isMobile = window.innerWidth < 640;
   const mid = (total - 1) / 2;
 
-  let overlapPx = 0;
-  if (total > 5) {
-    if (isMobile) {
-      overlapPx = total >= 10 ? 12 : total >= 8 ? 9 : 6;
-    } else {
-      overlapPx = total >= 11 ? 22 : total >= 8 ? 16 : 10;
-    }
+  let overlapPx = 10;
+  if (isMobile) {
+    overlapPx = total >= 8 ? 42 : total === 7 ? 38 : total === 6 ? 30 : total === 5 ? 20 : total === 4 ? 12 : 4;
+  } else {
+    overlapPx = total >= 11 ? 26 : total >= 8 ? 18 : 10;
   }
 
   let maxAngle = 0;
   if (!visualFX.reduced3D && total > 1) {
-    if (isMobile) {
-      maxAngle = total >= 10 ? 3 : 5;
-    } else {
-      maxAngle = total >= 11 ? 6 : total >= 7 ? 8.5 : 6.5;
-    }
+    maxAngle = isMobile ? (total >= 8 ? 3.5 : 5.5) : (total >= 11 ? 6 : total >= 7 ? 8.5 : 6.5);
   }
 
   children.forEach((el, i) => {
@@ -149,27 +148,35 @@ export function applyHandFanLayout(handEl, count) {
     el.style.marginLeft = i === 0 ? '0px' : `${-overlapPx}px`;
     el.style.zIndex = String(i + 1);
   });
+
+  // Center hand smoothly whenever fanned cards fit cleanly inside viewport
+  const cardW = isMobile ? 82 : 104;
+  const needed = total * cardW - Math.max(0, total - 1) * overlapPx + 32;
+  const avail = handEl.clientWidth || window.innerWidth;
+  handEl.style.justifyContent = needed <= avail ? 'center' : 'flex-start';
 }
 
 /**
- * Renders a realistic fanned stack of mini card backs plus a crisp count badge for opponents.
+ * Renders a realistic fanned stack of miniature card backs directly on the wooden table.
  */
 export function renderMiniOpponentFan(cardCount, gameType = 'uno') {
   const safeCount = Math.max(0, Number(cardCount) || 0);
-  const shown = Math.min(safeCount, 7);
+  const shown = Math.min(safeCount, 6);
+  if (shown === 0) {
+    return `<div class="opp-mini-fan opacity-40"><span class="text-[11px] font-bold text-[#fff6dc]">Empty</span></div>`;
+  }
   let cardsHtml = '';
   const mid = (shown - 1) / 2;
 
   for (let i = 0; i < shown; i++) {
     const norm = mid === 0 ? 0 : (i - mid) / mid;
-    const rot = (norm * Math.min(14, shown * 2.6)).toFixed(1);
-    const ty = (Math.abs(norm) * 2.5).toFixed(1);
-    const ml = i === 0 ? 0 : -14;
+    const rot = (norm * Math.min(18, shown * 3.4)).toFixed(1);
+    const ty = (Math.abs(norm) * 3.2).toFixed(1);
+    const ml = i === 0 ? 0 : -15;
     cardsHtml += `<span class="opp-mini-card ${gameType}" style="margin-left:${ml}px; transform: translateY(${ty}px) rotate(${rot}deg); z-index:${i + 1};"></span>`;
   }
 
-  const badgeColor = gameType === 'ek' ? 'text-rose-200 border-rose-400/50' : 'text-amber-300 border-amber-300/40';
-  return `<div class="opp-mini-fan">${cardsHtml}<span class="opp-mini-count ${badgeColor}">${safeCount}</span></div>`;
+  return `<div class="opp-mini-fan">${cardsHtml}</div>`;
 }
 
 /**
@@ -206,9 +213,9 @@ export function triggerDeckRiffle(deckWrapId) {
 }
 
 /**
- * Spawns an expanding felt impact ring centered on the target discard slot.
+ * Spawns an expanding impact ring centered on the target discard slot.
  */
-export function spawnFeltImpactRing(targetEl, color = '#fde047') {
+export function spawnFeltImpactRing(targetEl, color = '#f7c95c') {
   const layer = document.getElementById('flying-cards-layer');
   if (!layer || !targetEl) return;
   const rect = targetEl.getBoundingClientRect();
@@ -224,10 +231,9 @@ export function spawnFeltImpactRing(targetEl, color = '#fde047') {
 
 /**
  * Marks a newly played card ID as currently airborne so the discard pile hides it
- * until the flying card slaps down. Includes a safety fallback timer so a card can
- * never get stuck hidden.
+ * until the flying card slaps down.
  */
-export function markDiscardInFlight(cardId, slotEl, duration = 420, accentColor = '#fde047') {
+export function markDiscardInFlight(cardId, slotEl, duration = 420, accentColor = '#f7c95c') {
   if (!cardId) return () => {};
   inFlightDiscardIds.add(cardId);
   let settled = false;
@@ -260,16 +266,19 @@ export function markDiscardInFlight(cardId, slotEl, duration = 420, accentColor 
 export function createBackCardClone(gameType) {
   const div = document.createElement('div');
   if (gameType === 'ek') {
-    div.className = 'game-card ek-back w-24 h-36 sm:w-28 sm:h-40 flex items-center justify-center';
+    div.className = 'game-card ek-back card-size-pile flex items-center justify-center';
     div.innerHTML = `
       <div class="card-linen-grain"></div>
       <div class="ek-back-frame">
-        <span class="text-3xl drop-shadow">💣</span>
-        <span class="text-[9px] font-black uppercase tracking-widest text-rose-200">Kittens</span>
+        <span class="ek-back-wordmark">Exploding<br />Kittens</span>
+        <svg viewBox="0 0 36 22" class="w-6 h-4 mt-0.5 opacity-90" fill="#F7C95C" aria-hidden="true">
+          <path d="M4 18c0-6 5-10 14-10s14 4 14 10H4z"></path>
+          <path d="M9 11L7 3l7 5zM27 11l2-8-7 5z"></path>
+        </svg>
       </div>
     `;
   } else {
-    div.className = 'game-card uno-back w-24 h-36 sm:w-28 sm:h-40 flex items-center justify-center';
+    div.className = 'game-card uno-back card-size-pile flex items-center justify-center';
     div.innerHTML = `
       <div class="card-linen-grain"></div>
       <div class="uno-back-frame">
@@ -282,8 +291,7 @@ export function createBackCardClone(gameType) {
 
 /**
  * True 3D card flight animation using Web Animations API with parabolic lift,
- * optional mid-air Y-axis flip, landing rotation matching the discard stack,
- * and a synchronized ground shadow sliding along the felt.
+ * optional mid-air Y-axis flip, landing rotation, and synchronized ground shadow.
  */
 export function animateCardFlight({
   fromEl,
@@ -323,14 +331,13 @@ export function animateCardFlight({
     return;
   }
 
-  const cardW = Math.max(76, Math.min(118, toRect.width >= 90 ? toRect.width : fromRect.width));
-  const cardH = Math.round(cardW * 1.46);
+  const cardW = Math.max(76, Math.min(112, toRect.width >= 90 ? toRect.width : fromRect.width));
+  const cardH = Math.round(cardW * 1.44);
   const startX = fromRect.left + fromRect.width / 2 - cardW / 2;
   const startY = fromRect.top + fromRect.height / 2 - cardH / 2;
   const dx = (toRect.left + toRect.width / 2) - (fromRect.left + fromRect.width / 2);
   const dy = (toRect.top + toRect.height / 2) - (fromRect.top + fromRect.height / 2);
 
-  // Reduced-3D / flat accessibility fallback
   if (visualFX.reduced3D || typeof Element.prototype.animate !== 'function') {
     const flatEl = (startFaceDown && !flip && backEl) ? backEl : faceNode;
     flatEl.classList.add('flying-card-actor');
@@ -355,7 +362,6 @@ export function animateCardFlight({
     return;
   }
 
-  // Ground shadow actor sliding smoothly along the felt below the airborne card
   const shadow = document.createElement('div');
   shadow.className = 'flying-card-shadow';
   shadow.style.left = `${startX}px`;
@@ -364,7 +370,6 @@ export function animateCardFlight({
   shadow.style.height = `${cardH}px`;
   layer.appendChild(shadow);
 
-  // 3D root container holding front & optional back faces
   const root = document.createElement('div');
   root.className = 'flying-card-3d-root';
   root.style.left = `${startX}px`;
@@ -396,31 +401,11 @@ export function animateCardFlight({
   }
 
   const cardFrames = [
-    {
-      offset: 0,
-      transform: `translate3d(0px, 0px, 0px) scale(${startScale}) rotateZ(${startRot}deg) rotateY(${startYRot}deg) rotateX(0deg)`,
-      opacity: 1
-    },
-    {
-      offset: 0.24,
-      transform: `translate3d(${(dx * 0.24).toFixed(1)}px, ${(dy * 0.22 - arcHeight * 0.72).toFixed(1)}px, 60px) scale(${(startScale + 0.08).toFixed(2)}) rotateZ(${(startRot + (midRot - startRot) * 0.5).toFixed(1)}deg) rotateY(${(startYRot + (midYRot - startYRot) * 0.45).toFixed(1)}deg) rotateX(12deg)`,
-      opacity: 1
-    },
-    {
-      offset: 0.52,
-      transform: `translate3d(${(dx * 0.52).toFixed(1)}px, ${(dy * 0.5 - arcHeight).toFixed(1)}px, 90px) scale(${Math.max(startScale, endScale) + 0.14}) rotateZ(${midRot.toFixed(1)}deg) rotateY(${midYRot.toFixed(1)}deg) rotateX(8deg)`,
-      opacity: 1
-    },
-    {
-      offset: 0.82,
-      transform: `translate3d(${(dx * 0.84).toFixed(1)}px, ${(dy * 0.84 - arcHeight * 0.26).toFixed(1)}px, 24px) scale(${(endScale + 0.05).toFixed(2)}) rotateZ(${(endRot + (midRot - endRot) * 0.2).toFixed(1)}deg) rotateY(${endYRot}deg) rotateX(-5deg)`,
-      opacity: 1
-    },
-    {
-      offset: 1,
-      transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0px) scale(${endScale}) rotateZ(${endRot}deg) rotateY(${endYRot}deg) rotateX(0deg)`,
-      opacity: 1
-    }
+    { offset: 0, transform: `translate3d(0px, 0px, 0px) scale(${startScale}) rotateZ(${startRot}deg) rotateY(${startYRot}deg) rotateX(0deg)`, opacity: 1 },
+    { offset: 0.24, transform: `translate3d(${(dx * 0.24).toFixed(1)}px, ${(dy * 0.22 - arcHeight * 0.72).toFixed(1)}px, 60px) scale(${(startScale + 0.08).toFixed(2)}) rotateZ(${(startRot + (midRot - startRot) * 0.5).toFixed(1)}deg) rotateY(${(startYRot + (midYRot - startYRot) * 0.45).toFixed(1)}deg) rotateX(12deg)`, opacity: 1 },
+    { offset: 0.52, transform: `translate3d(${(dx * 0.52).toFixed(1)}px, ${(dy * 0.5 - arcHeight).toFixed(1)}px, 90px) scale(${Math.max(startScale, endScale) + 0.14}) rotateZ(${midRot.toFixed(1)}deg) rotateY(${midYRot.toFixed(1)}deg) rotateX(8deg)`, opacity: 1 },
+    { offset: 0.82, transform: `translate3d(${(dx * 0.84).toFixed(1)}px, ${(dy * 0.84 - arcHeight * 0.26).toFixed(1)}px, 24px) scale(${(endScale + 0.05).toFixed(2)}) rotateZ(${(endRot + (midRot - endRot) * 0.2).toFixed(1)}deg) rotateY(${endYRot}deg) rotateX(-5deg)`, opacity: 1 },
+    { offset: 1, transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0px) scale(${endScale}) rotateZ(${endRot}deg) rotateY(${endYRot}deg) rotateX(0deg)`, opacity: 1 }
   ];
 
   const shadowFrames = [

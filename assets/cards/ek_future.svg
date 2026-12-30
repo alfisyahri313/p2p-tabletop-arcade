@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 260" role="img" aria-label="See the Future kitten peering into crystal ball">
+  <defs>
+    <radialGradient id="bgWash" cx="50%" cy="46%" r="65%">
+      <stop offset="0%" stop-color="#F6EEFF"/>
+      <stop offset="65%" stop-color="#E4D2FA"/>
+      <stop offset="100%" stop-color="#D2BAF0"/>
+    </radialGradient>
+    <radialGradient id="orbGlow" cx="40%" cy="32%" r="60%">
+      <stop offset="0%" stop-color="#FFFDF5"/>
+      <stop offset="30%" stop-color="#FCE39E"/>
+      <stop offset="65%" stop-color="#C49CFF"/>
+      <stop offset="100%" stop-color="#7B52B8"/>
+    </radialGradient>
+    <radialGradient id="aura" cx="50%" cy="55%" r="48%">
+      <stop offset="0%" stop-color="#FFEBA8" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#FFEBA8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="320" height="260" fill="url(#bgWash)"/>
+  <!-- soft watercolor cloud blobs -->
+  <ellipse cx="64" cy="52" rx="56" ry="32" fill="#EDE2FF" opacity="0.7"/>
+  <ellipse cx="268" cy="204" rx="64" ry="38" fill="#C9ACEC" opacity="0.5"/>
+  <circle cx="160" cy="176" r="92" fill="url(#aura)"/>
+
+  <!-- sparkle stars -->
+  <path d="M58 92l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#F9C74F" stroke="#5A341A" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M262 66l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#FFE28A" stroke="#5A341A" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="94" cy="48" r="4.5" fill="#FFF7D6" stroke="#7B52B8" stroke-width="1.6"/>
+  <circle cx="242" cy="116" r="4" fill="#FFF7D6" stroke="#7B52B8" stroke-width="1.6"/>
+  <circle cx="272" cy="148" r="2.8" fill="#F9C74F"/>
+  <circle cx="48" cy="150" r="3" fill="#F9C74F"/>
+
+  <!-- Mystical Gray Kitten behind orb -->
+  <g stroke="#3B1E0D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- ears -->
+    <path d="M98 92 L92 38 L138 66 Z" fill="#7D7C86"/>
+    <path d="M104 82 L101 51 L126 68 Z" fill="#E9A6A6" stroke="none"/>
+    <path d="M222 92 L228 38 L182 66 Z" fill="#7D7C86"/>
+    <path d="M216 82 L219 51 L194 68 Z" fill="#E9A6A6" stroke="none"/>
+    <!-- head -->
+    <ellipse cx="160" cy="110" rx="68" ry="54" fill="#8A8994"/>
+    <!-- forehead highlight -->
+    <path d="M126 70c16-9 38-11 58-5" fill="none" stroke="#B7B5C2" stroke-width="6" opacity="0.65"/>
+    <!-- tiny bandana/scarf peak -->
+    <path d="M102 152 Q160 174 218 152 L226 196 Q160 212 94 196 Z" fill="#5D3E8A"/>
+  </g>
+
+  <!-- Big sparkly eyes -->
+  <g>
+    <circle cx="134" cy="110" r="14.5" fill="#2A1508"/>
+    <circle cx="134" cy="110" r="11.5" fill="#F3B844"/>
+    <circle cx="134" cy="110" r="7.5" fill="#231208"/>
+    <circle cx="139" cy="105" r="3.8" fill="#FFFFFF"/>
+    <circle cx="130" cy="114" r="1.8" fill="#FFF7D6"/>
+
+    <circle cx="186" cy="110" r="14.5" fill="#2A1508"/>
+    <circle cx="186" cy="110" r="11.5" fill="#F3B844"/>
+    <circle cx="186" cy="110" r="7.5" fill="#231208"/>
+    <circle cx="191" cy="105" r="3.8" fill="#FFFFFF"/>
+    <circle cx="182" cy="114" r="1.8" fill="#FFF7D6"/>
+
+    <!-- cheeks -->
+    <ellipse cx="113" cy="126" rx="9" ry="5" fill="#F29CB0" opacity="0.65"/>
+    <ellipse cx="207" cy="126" rx="9" ry="5" fill="#F29CB0" opacity="0.65"/>
+    <!-- nose & wonder mouth -->
+    <path d="M155 122 L165 122 L160 128 Z" fill="#E88B98" stroke="#3B1E0D" stroke-width="2" stroke-linejoin="round"/>
+    <ellipse cx="160" cy="136" rx="6.5" ry="5" fill="#4A2511"/>
+    <!-- whiskers -->
+    <g stroke="#3B1E0D" stroke-width="2.6" stroke-linecap="round">
+      <line x1="88" y1="118" x2="108" y2="121"/>
+      <line x1="86" y1="128" x2="108" y2="127"/>
+      <line x1="212" y1="121" x2="232" y2="118"/>
+      <line x1="212" y1="127" x2="234" y2="128"/>
+    </g>
+  </g>
+
+  <!-- Crystal Ball + Brass Stand -->
+  <g stroke="#3B1E0D" stroke-width="4.5" stroke-linejoin="round">
+    <path d="M114 226 Q160 212 206 226 L216 244 Q160 256 104 244 Z" fill="#C9923C"/>
+    <ellipse cx="160" cy="226" rx="46" ry="11" fill="#E6B85C"/>
+    <circle cx="160" cy="184" r="46" fill="url(#orbGlow)"/>
+    <!-- inner swirls inside orb -->
+    <path d="M138 192 Q160 162 184 190" fill="none" stroke="#FFF8DC" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+    <path d="M160 165 l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#FFFDF2" stroke="none"/>
+    <!-- specular highlight -->
+    <ellipse cx="142" cy="166" rx="11" ry="6" transform="rotate(-32 142 166)" fill="#FFFFFF" opacity="0.72" stroke="none"/>
+  </g>
+
+  <!-- Cute paws hugging crystal ball -->
+  <g stroke="#3B1E0D" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="114" cy="196" rx="16" ry="12" transform="rotate(18 114 196)" fill="#8A8994"/>
+    <ellipse cx="206" cy="196" rx="16" ry="12" transform="rotate(-18 206 196)" fill="#8A8994"/>
+    <path d="M108 191v6M116 193v6M204 193v6M212 191v6" stroke="#3B1E0D" stroke-width="2.5"/>
+  </g>
+</svg>

@@ -2,6 +2,9 @@
  * Web Audio tactile tabletop synthesizer (zero external sound files).
  */
 
+const SVG_SPEAKER_ON = `<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>`;
+const SVG_SPEAKER_OFF = `<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>`;
+
 export const soundFX = {
   muted: false,
   ctx: null,
@@ -92,23 +95,19 @@ export const soundFX = {
   },
 
   cardPlay() {
-    // Crisp paper snap + soft low felt thud
     this.playNoise({ duration: 0.06, filterType: 'bandpass', freqStart: 2200, freqEnd: 850, q: 1.6, gain: 0.16, delay: 0 });
     this.playTone(115, 'triangle', 0.08, 0.11, 0, 58);
   },
 
   cardDraw() {
-    // Quick papery deck slide
     this.playNoise({ duration: 0.08, filterType: 'bandpass', freqStart: 2200, freqEnd: 950, q: 1.2, gain: 0.12, delay: 0 });
   },
 
   cardFlip() {
-    // Light crisp card flick
     this.playNoise({ duration: 0.055, filterType: 'highpass', freqStart: 2600, freqEnd: 1300, q: 0.9, gain: 0.09, delay: 0 });
   },
 
   cardShuffle() {
-    // 6-tap rapid riffle noise cascade
     for (let i = 0; i < 6; i++) {
       const f = 1500 + (i % 3) * 320;
       this.playNoise({
@@ -150,9 +149,11 @@ export function initAudioToggle() {
   if (!btn) return;
   btn.addEventListener('click', () => {
     soundFX.muted = !soundFX.muted;
+    btn.classList.toggle('is-muted', soundFX.muted);
+    btn.title = soundFX.muted ? 'Sound Effects: Off' : 'Sound Effects: On';
     const icon = document.getElementById('sound-icon');
     const label = document.getElementById('sound-label');
-    if (icon) icon.textContent = soundFX.muted ? '🔇' : '🔊';
+    if (icon) icon.innerHTML = soundFX.muted ? SVG_SPEAKER_OFF : SVG_SPEAKER_ON;
     if (label) label.textContent = soundFX.muted ? 'Muted' : 'SFX On';
   });
 }

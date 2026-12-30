@@ -18,18 +18,90 @@ import {
 import { broadcastToGuests, netState, sendToHost } from '../core/network.js';
 
 export const EK_CARD_META = {
-  bomb: { name: 'Exploding Kitten', icon: '💣', bg: 'from-red-700 to-rose-950', desc: 'Explode unless you have Defuse!', accent: '#f87171' },
-  defuse: { name: 'Defuse', icon: '🔧', bg: 'from-emerald-600 to-teal-900', desc: 'Save yourself & re-hide the Kitten.', accent: '#34d399' },
-  nope: { name: 'Nope!', icon: '🛑', bg: 'from-rose-600 to-red-900', desc: 'Cancel any Action or Cat Combo!', accent: '#fb7185' },
-  attack: { name: 'Attack', icon: '⚔️', bg: 'from-amber-600 to-orange-900', desc: 'End turn without drawing; next +2.', accent: '#fbbf24' },
-  skip: { name: 'Skip', icon: '⏭️', bg: 'from-sky-600 to-blue-900', desc: 'End 1 turn immediately.', accent: '#38bdf8' },
-  favor: { name: 'Favor', icon: '🤝', bg: 'from-indigo-600 to-slate-900', desc: 'Force a player to give 1 card.', accent: '#818cf8' },
-  shuffle: { name: 'Shuffle', icon: '🔀', bg: 'from-teal-600 to-cyan-950', desc: 'Shuffle the Draw Deck.', accent: '#2dd4bf' },
-  future: { name: 'See Future', icon: '🔮', bg: 'from-fuchsia-600 to-purple-950', desc: 'Privately peek at top 3 cards.', accent: '#e879f9' },
-  cat_taco: { name: 'Taco Cat', icon: '🌮', bg: 'from-yellow-600 to-amber-900', desc: 'Play 2 or 3 matching to steal!', accent: '#facc15' },
-  cat_melon: { name: 'Catermelon', icon: '🍉', bg: 'from-lime-600 to-green-900', desc: 'Play 2 or 3 matching to steal!', accent: '#a3e635' },
-  cat_beard: { name: 'Beard Cat', icon: '🧔', bg: 'from-orange-600 to-stone-900', desc: 'Play 2 or 3 matching to steal!', accent: '#fb923c' },
-  cat_rainbow: { name: 'Rainbow Cat', icon: '🌈', bg: 'from-pink-600 to-violet-900', desc: 'Play 2 or 3 matching to steal!', accent: '#f472b6' }
+  bomb: {
+    name: 'Bomb Kitten',
+    image: './assets/cards/ek_bomb.jpg',
+    pip: '<circle cx="8" cy="10" r="5" fill="currentColor"/><path d="M10 5l2-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+    desc: 'Explode without Defuse!',
+    accent: '#b82924'
+  },
+  defuse: {
+    name: 'Defuse',
+    image: './assets/cards/ek_defuse.jpg',
+    pip: '<path d="M4 12l8-8M7 3h3l3 3v3" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+    desc: 'Save & re-hide Kitten',
+    accent: '#28854e'
+  },
+  nope: {
+    name: 'Nope!',
+    image: './assets/cards/ek_nope.jpg',
+    pip: '<path d="M5 5l6 6M11 5l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    desc: 'Cancel any action!',
+    accent: '#b82924'
+  },
+  attack: {
+    name: 'Attack',
+    image: './assets/cards/ek_attack.jpg',
+    pip: '<path d="M9 2L4 9h4l-1 5 5-7H8l1-5z" fill="currentColor"/>',
+    desc: 'End turn; next +2',
+    accent: '#d97706'
+  },
+  skip: {
+    name: 'Skip',
+    image: './assets/cards/ek_skip.jpg',
+    pip: '<path d="M4 4l5 4-5 4V4zM10 4h2v8h-2V4z" fill="currentColor"/>',
+    desc: 'End turn, no draw',
+    accent: '#2b73c9'
+  },
+  favor: {
+    name: 'Favor',
+    image: './assets/cards/ek_favor.svg',
+    pip: '<path d="M8 13s-4.5-2.7-4.5-6a2.5 2.5 0 0 1 4.5-1.4A2.5 2.5 0 0 1 12.5 7C12.5 10.3 8 13 8 13z" fill="currentColor"/>',
+    desc: 'Take 1 rival card',
+    accent: '#4a5db5'
+  },
+  shuffle: {
+    name: 'Shuffle',
+    image: './assets/cards/ek_shuffle.jpg',
+    pip: '<path d="M3 5h3l5 6h2M3 11h3l1.5-2M10 5h3" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
+    desc: 'Shuffle the deck',
+    accent: '#8a5e34'
+  },
+  future: {
+    name: 'Future',
+    image: './assets/cards/ek_future.svg',
+    pip: '<path d="M2 8s2.5-4 6-4 6 4 6 4-2.5 4-6 4-6-4-6-4z" stroke="currentColor" stroke-width="1.6" fill="none"/><circle cx="8" cy="8" r="1.8" fill="currentColor"/>',
+    desc: 'Peek top 3 cards',
+    accent: '#7c4ab5'
+  },
+  cat_taco: {
+    name: 'Taco Cat',
+    image: './assets/cards/ek_cat_taco.jpg',
+    pip: '<path d="M3 11a5 5 0 0 1 10 0H3z" fill="currentColor"/>',
+    desc: 'Pair/trio to steal',
+    accent: '#cc8d14'
+  },
+  cat_melon: {
+    name: 'Melon Cat',
+    image: './assets/cards/ek_cat_melon.jpg',
+    pip: '<path d="M3 7a5 5 0 0 0 10 0H3z" fill="currentColor"/>',
+    desc: 'Pair/trio to steal',
+    accent: '#4e9632'
+  },
+  cat_beard: {
+    name: 'Beard Cat',
+    image: './assets/cards/ek_cat_beard.jpg',
+    pip: '<path d="M4 6a4 4 0 0 0 8 0L8 13 4 6z" fill="currentColor"/>',
+    desc: 'Pair/trio to steal',
+    accent: '#bf6524'
+  },
+  cat_rainbow: {
+    name: 'Rainbow',
+    image: './assets/cards/ek_cat_rainbow.jpg',
+    pip: '<path d="M3 11a5 5 0 0 1 10 0M5 11a3 3 0 0 1 6 0" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
+    desc: 'Pair/trio to steal',
+    accent: '#c74c86'
+  }
 };
 
 export const ekHost = {
@@ -520,28 +592,31 @@ export function ekDispatchAction(action) {
 function ekCreateCardEl(card, { size = 'hand', selected = false, playable = true, onClick = null } = {}) {
   const meta = EK_CARD_META[card.type] || {
     name: card.type,
-    icon: '🃏',
-    bg: 'from-slate-700 to-slate-900',
+    image: './assets/cards/ek_bomb.jpg',
+    pip: '<circle cx="8" cy="8" r="4" fill="currentColor"/>',
     desc: '',
-    accent: '#94a3b8'
+    accent: '#8a5e34'
   };
 
+  const sizeClass = size === 'pile' || size === 'flight' ? 'card-size-pile' : 'card-size-hand';
   const cardEl = document.createElement('div');
   const flatStateClass = size === 'flat' && playable ? 'cursor-pointer hover:-translate-y-1' : '';
-  cardEl.className = `game-card bg-gradient-to-br ${meta.bg} w-24 h-36 sm:w-28 sm:h-40 shrink-0 text-center ${flatStateClass}`;
+  cardEl.className = `game-card ek-printed-card ${sizeClass} shrink-0 ${flatStateClass}`;
+  cardEl.style.setProperty('--ek-accent', meta.accent);
   cardEl.innerHTML = `
     <div class="card-linen-grain"></div>
     <div class="card-sheen"></div>
-    <span class="ek-corner-pip ek-corner-tl">${meta.icon}</span>
-    <span class="ek-corner-pip ek-corner-br">${meta.icon}</span>
-    <div class="ek-card-inner">
-      <div class="w-full pl-4 pr-1 text-[9.5px] sm:text-[10.5px] font-black uppercase tracking-tight text-white drop-shadow truncate leading-tight">
-        ${meta.name}
+    <div class="ek-card-frame">
+      <div class="ek-card-header">
+        <span class="ek-card-pip" aria-hidden="true">
+          <svg viewBox="0 0 16 16">${meta.pip}</svg>
+        </span>
+        <span class="ek-card-title">${meta.name}</span>
       </div>
-      <div class="ek-art-medallion">
-        <span class="drop-shadow-lg">${meta.icon}</span>
+      <div class="ek-card-art-window">
+        <img src="${meta.image}" alt="${meta.name}" class="ek-card-art-img" draggable="false" />
       </div>
-      <div class="ek-rule-box line-clamp-2">${meta.desc}</div>
+      <div class="ek-card-rule">${meta.desc}</div>
     </div>
   `;
 
@@ -614,6 +689,7 @@ export function ekApplyClientState(state) {
     triggerDeckRiffle('ek-deck-wrap');
   }
 
+  document.body.classList.add('in-game');
   document.getElementById('lobby-view').classList.add('hidden');
   document.getElementById('uno-game-view').classList.add('hidden');
   document.getElementById('ek-game-view').classList.remove('hidden');
@@ -623,54 +699,52 @@ export function ekApplyClientState(state) {
 
   document.getElementById('ek-log-banner').textContent = state.lastLog;
   document.getElementById('ek-mode-badge').textContent =
-    netState.mode === 'solo' ? 'Solo vs Bots' : `P2P (${state.playersSummary.length}P)`;
+    netState.mode === 'solo' ? 'Solo vs Bots' : `Party (${state.playersSummary.length}P)`;
 
-  // Opponents with mini card fans
+  // Compact cream & espresso opponent coasters with bare-wood fanned card backs
   const oppContainer = document.getElementById('ek-opponents-container');
   oppContainer.innerHTML = '';
   const opponents = state.playersSummary.filter((p) => p.id !== state.yourPlayerId);
-  oppContainer.className = `grid gap-2 ${opponents.length === 1 ? 'grid-cols-1 max-w-md mx-auto w-full' : opponents.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`;
+  oppContainer.className = 'opp-seats-grid';
 
   opponents.forEach((opp) => {
     const isTurn = opp.id === state.currentTurnPlayerId && opp.alive && !state.winnerId;
-    const card = document.createElement('div');
-    card.dataset.ekOppId = opp.id;
-    card.className = `bg-slate-900/85 border ${!opp.alive ? 'opacity-50 border-rose-900' : isTurn ? 'border-amber-400 active-turn-ring' : 'border-white/10'} rounded-xl px-3 py-2 flex items-center justify-between gap-2 transition`;
+    const seat = document.createElement('div');
+    seat.dataset.ekOppId = opp.id;
+    seat.className = `opp-coaster-seat ${!opp.alive ? 'is-dead' : ''} ${isTurn ? 'is-turn' : ''}`;
     const rightSide = opp.alive
       ? renderMiniOpponentFan(opp.cardCount, 'ek')
-      : '<div class="w-8 h-10 rounded bg-rose-950/90 border border-rose-500/40 flex items-center justify-center text-sm">💀</div>';
-    card.innerHTML = `
-      <div class="min-w-0">
-        <div class="flex items-center gap-1.5">
-          <span class="font-extrabold text-xs sm:text-sm text-white truncate">${opp.name}</span>
-          ${!opp.alive ? '<span class="text-xs">💀</span>' : ''}
-        </div>
-        <div class="text-[11px] text-slate-400">Wins: <strong class="text-amber-300">${opp.wins}</strong></div>
+      : '<div class="opp-mini-fan"><span class="px-2 py-0.5 rounded-full bg-[#ffe6e1] border border-[#a5241d] text-[10px] font-bold text-[#7d1915]">OUT</span></div>';
+    seat.innerHTML = `
+      <div class="opp-coaster-pill">
+        <span class="truncate">${opp.name} · ${opp.cardCount}</span>
       </div>
       ${rightSide}
     `;
-    oppContainer.appendChild(card);
+    oppContainer.appendChild(seat);
   });
 
-  // Turn Pills
+  // Parchment Swallowtail Turn Ribbon
   const turnPill = document.getElementById('ek-turn-pill');
   if (state.winnerId) {
     const w = state.playersSummary.find((p) => p.id === state.winnerId);
-    turnPill.textContent = `🏆 ${w ? w.name : 'Winner'} Survived!`;
-    turnPill.className = 'px-4 py-1.5 rounded-full bg-amber-400 text-slate-950 text-xs sm:text-sm font-black shadow-lg';
+    turnPill.textContent = `${w ? w.name : 'Winner'} Survived!`;
+    turnPill.className = 'parchment-ribbon is-my-turn';
   } else if (!state.yourAlive) {
-    turnPill.textContent = '💀 You Exploded (Spectating)';
-    turnPill.className = 'px-4 py-1.5 rounded-full bg-rose-950 border border-rose-500 text-rose-200 text-xs sm:text-sm font-black';
+    turnPill.textContent = 'You Exploded · Spectating';
+    turnPill.className = 'parchment-ribbon is-danger';
   } else if (isMyTurn) {
-    turnPill.textContent = '⭐ YOUR TURN!';
-    turnPill.className = 'px-4 py-1.5 rounded-full bg-amber-400 text-slate-950 text-xs sm:text-sm font-black shadow-lg animate-pulse';
+    turnPill.textContent = state.turnsRemaining > 1
+      ? `Your Turn · ${state.turnsRemaining} Turns Left`
+      : 'Your Turn · Draw 1 Card';
+    turnPill.className = state.turnsRemaining > 1 ? 'parchment-ribbon is-danger' : 'parchment-ribbon is-my-turn';
   } else {
-    turnPill.textContent = `⏳ ${activePlayer ? activePlayer.name : 'Opponent'}'s Turn`;
-    turnPill.className = 'px-4 py-1.5 rounded-full bg-slate-900/90 border border-white/15 text-slate-200 text-xs sm:text-sm font-extrabold';
+    turnPill.textContent = `${activePlayer ? activePlayer.name : 'Opponent'}'s Turn`;
+    turnPill.className = 'parchment-ribbon';
   }
 
   document.getElementById('ek-turns-remaining-pill').textContent =
-    state.turnsRemaining > 1 ? `⚔️ ${state.turnsRemaining} Turns Remaining!` : 'Draw 1 Card to End Turn';
+    state.turnsRemaining > 1 ? `${state.turnsRemaining} stacked turns` : 'Draw 1 card to end turn';
 
   // Physical 3D Stacked Draw Deck
   document.getElementById('ek-deck-count').textContent = state.deckCount;
@@ -679,7 +753,7 @@ export function ekApplyClientState(state) {
   if (deckWrap) deckWrap.classList.toggle('deck-ready', isMyTurn && !state.pendingAction && !state.winnerId);
 
   const odds = state.deckCount > 0 ? Math.round((state.bombCount / state.deckCount) * 100) : 0;
-  document.getElementById('ek-bomb-odds').textContent = `Bomb Risk: ${odds}% (${state.bombCount} left)`;
+  document.getElementById('ek-bomb-odds').textContent = `Bomb Risk: ${odds}% (${state.bombCount})`;
 
   // Messy Layered Discard Stack
   const discardSlot = document.getElementById('ek-discard-slot');
@@ -787,25 +861,33 @@ export function ekApplyClientState(state) {
       discardSlot.appendChild(el);
     });
   } else {
-    discardSlot.innerHTML = `<div class="w-24 h-36 sm:w-28 sm:h-40 rounded-2xl border-2 border-dashed border-white/20 flex items-center justify-center text-xs text-slate-400 font-bold">Discard</div>`;
+    discardSlot.innerHTML = `<div class="card-size-pile rounded-xl border-2 border-dashed border-[#a6835b]/60 bg-[#eae0c9]/50"></div>`;
   }
 
-  // Live Nope Banner
+  // Live Nope Banner & Physical Crimson-Brass Dome Button
   const nopeBanner = document.getElementById('ek-nope-banner');
   const playNopeBtn = document.getElementById('btn-play-nope');
+  const domeSub = document.getElementById('ek-nope-dome-sub');
   if (ekClientNopeInterval) {
     clearInterval(ekClientNopeInterval);
     ekClientNopeInterval = null;
   }
+  const hasNopeCard = state.yourAlive && state.yourHand.some((c) => c.type === 'nope');
   if (state.pendingAction && !state.winnerId) {
     nopeBanner.classList.remove('hidden');
     const cancelled = state.pendingAction.nopeCount % 2 === 1;
     document.getElementById('ek-nope-text').textContent = cancelled
-      ? `🛑 ${state.pendingAction.label} is NOPED! Play YUP to reverse?`
-      : `⚡ ${state.pendingAction.actorName} played ${state.pendingAction.label}!`;
-    const hasNope = state.yourAlive && state.yourHand.some((c) => c.type === 'nope');
-    playNopeBtn.classList.toggle('hidden', !hasNope);
-    playNopeBtn.textContent = cancelled ? '✅ PLAY YUP!' : '🛑 PLAY NOPE!';
+      ? `${state.pendingAction.label} is NOPED! Play YUP to reverse?`
+      : `${state.pendingAction.actorName} played ${state.pendingAction.label}!`;
+    if (playNopeBtn) {
+      playNopeBtn.disabled = !hasNopeCard;
+      playNopeBtn.classList.toggle('is-nope-armed', hasNopeCard);
+      playNopeBtn.classList.toggle('is-nope-idle', !hasNopeCard);
+      playNopeBtn.textContent = cancelled ? 'YUP!' : 'NOPE!';
+    }
+    if (domeSub) {
+      domeSub.textContent = hasNopeCard ? (cancelled ? 'Tap to YUP' : 'Tap to Cancel') : 'No Nope Card';
+    }
 
     const updateTimer = () => {
       const leftMs = Math.max(0, state.pendingAction.expiresAt - Date.now());
@@ -816,6 +898,15 @@ export function ekApplyClientState(state) {
     ekClientNopeInterval = setInterval(updateTimer, 100);
   } else {
     nopeBanner.classList.add('hidden');
+    if (playNopeBtn) {
+      playNopeBtn.disabled = true;
+      playNopeBtn.classList.remove('is-nope-armed');
+      playNopeBtn.classList.add('is-nope-idle');
+      playNopeBtn.textContent = 'NOPE!';
+    }
+    if (domeSub) {
+      domeSub.textContent = hasNopeCard ? 'Ready' : 'Interrupt';
+    }
   }
 
   // Clean stale selections
@@ -942,9 +1033,9 @@ export function ekApplyClientState(state) {
     board.innerHTML = [...state.playersSummary]
       .sort((a, b) => b.wins - a.wins)
       .map((p, idx) => `
-        <div class="flex items-center justify-between py-1 border-b border-slate-800/80 last:border-0">
-          <span class="font-bold text-white">${idx + 1}. ${p.name}</span>
-          <span class="font-black text-amber-400">${p.wins} win${p.wins === 1 ? '' : 's'}</span>
+        <div class="flex items-center justify-between py-1.5 border-b border-dashed border-[#c9ac82] last:border-0">
+          <span class="font-display font-bold text-[#3b1e0d]">${idx + 1}. ${p.name}</span>
+          <span class="font-display font-bold text-[#14745e]">${p.wins} win${p.wins === 1 ? '' : 's'}</span>
         </div>
       `).join('');
 
@@ -1048,7 +1139,7 @@ function ekOpenTargetPicker(mode, cardIds) {
   btnBox.innerHTML = '';
   aliveTargets.forEach((t) => {
     const b = document.createElement('button');
-    b.className = 'w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs shadow';
+    b.className = 'parch-btn-amber w-full py-2.5 px-4 rounded-xl text-xs';
     b.textContent = `${t.name} (${t.cardCount} cards)`;
     b.addEventListener('click', () => {
       const demandType = document.getElementById('ek-demand-select').value;

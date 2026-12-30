@@ -1,5 +1,5 @@
 /**
- * Shared pure utilities for shuffling, toasts, clipboard, and WebRTC signaling tokens.
+ * Shared pure utilities for shuffling, parchment toasts, clipboard, and WebRTC signaling tokens.
  */
 
 export function shuffleArray(arr) {
@@ -15,13 +15,13 @@ export function showToast(message, type = 'info') {
   const container = document.getElementById('toast-container');
   if (!container) return;
   const el = document.createElement('div');
-  const colors = {
-    info: 'bg-slate-900/95 border-slate-600 text-white',
-    success: 'bg-emerald-950/95 border-emerald-500 text-emerald-200',
-    warn: 'bg-amber-950/95 border-amber-500 text-amber-200',
-    error: 'bg-rose-950/95 border-rose-500 text-rose-200'
+  const styles = {
+    info: 'bg-[#fff9e8] border-[#6b411f] text-[#3b1e0d]',
+    success: 'bg-[#e3f5ee] border-[#14745e] text-[#0c4a3c]',
+    warn: 'bg-[#fff1cc] border-[#b57a17] text-[#593405]',
+    error: 'bg-[#ffe6e1] border-[#a5241d] text-[#69130f]'
   };
-  el.className = `px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-bold shadow-xl backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
+  el.className = `px-4 py-2 rounded-full border-2 text-xs sm:text-sm font-bold shadow-[0_3px_0_rgba(59,30,13,0.28),0_8px_18px_rgba(24,9,2,0.3)] transition-all duration-300 ${styles[type] || styles.info}`;
   el.textContent = message;
   container.appendChild(el);
   setTimeout(() => {

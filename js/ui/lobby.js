@@ -1,5 +1,6 @@
 /**
- * Persistent WebRTC arcade lobby (PeerJS Quick-Join + Manual Fallback), roster renderer, and view transitions.
+ * Persistent arcade lobby (Parchment Hub modal, Quick-Join + Manual Fallback),
+ * live home tabletop deck showcase switcher, roster renderer, and view transitions.
  */
 import { copyTextToClipboard, showToast } from '../core/utils.js';
 import {
@@ -26,12 +27,23 @@ let lobbyCallbacks = {
 };
 
 let lastQrUrl = '';
+let featuredGameKey = 'ek';
+
+const HUB_TITLES = {
+  games: 'GAME SHELF',
+  party: 'PARTY ROOM',
+  rules: 'RULES & GUIDE'
+};
 
 export function getSanitizedName(fallback) {
   const input = document.getElementById('player-name-input');
   const guestInput = document.getElementById('guest-name-input');
   const raw = ((input && input.value.trim()) || (guestInput && guestInput.value.trim()) || '');
   return raw ? raw.slice(0, 16) : fallback;
+}
+
+export function getFeaturedGameKey() {
+  return featuredGameKey;
 }
 
 function clearRoomParamFromUrl() {
@@ -42,6 +54,73 @@ function clearRoomParamFromUrl() {
       window.history.replaceState({}, '', url.toString());
     }
   } catch (e) {}
+}
+
+export function setFeaturedGame(gameKey) {
+  if (gameKey !== 'ek' && gameKey !== 'uno') return;
+  featuredGameKey = gameKey;
+  const ekDeck = document.getElementById('home-deck-ek');
+  const unoDeck = document.getElementById('home-deck-uno');
+  const bubbleEk = document.getElementById('swap-bubble-ek');
+  const bubbleUno = document.getElementById('swap-bubble-uno');
+
+  if (ekDeck) {
+    ekDeck.classList.toggle('is-featured', gameKey === 'ek');
+    ekDeck.classList.toggle('is-secondary', gameKey !== 'ek');
+  }
+  if (unoDeck) {
+    unoDeck.classList.toggle('is-featured', gameKey === 'uno');
+    unoDeck.classList.toggle('is-secondary', gameKey !== 'uno');
+  }
+  if (bubbleEk) bubbleEk.classList.toggle('hidden', gameKey === 'ek');
+  if (bubbleUno) bubbleUno.classList.toggle('hidden', gameKey === 'uno');
+
+  // Highlight active card inside the Game Shelf modal too
+  document.querySelectorAll('#hub-tab-games .shelf-card[data-showcase-solo]').forEach((card) => {
+    card.classList.toggle('is-featured', card.dataset.showcaseSolo === gameKey);
+  });
+}
+
+export function openParchmentHub(tabName = 'games') {
+  const modal = document.getElementById('parchment-hub-modal');
+  if (!modal) return;
+  const validTab = ['games', 'party', 'rules'].includes(tabName) ? tabName : 'games';
+
+  const titleText = document.getElementById('parchment-hub-title-text');
+  if (titleText) titleText.textContent = HUB_TITLES[validTab] || 'GAME SHELF';
+
+  document.querySelectorAll('[data-hub-tab]').forEach((btn) => {
+    const isActive = btn.dataset.hubTab === validTab;
+    btn.classList.toggle('is-active', isActive);
+    btn.setAttribute('aria-selected', String(isActive));
+  });
+  document.querySelectorAll('[data-hub-panel]').forEach((panel) => {
+    panel.classList.toggle('hidden', panel.dataset.hubPanel !== validTab);
+  });
+
+  modal.classList.remove('hidden');
+}
+
+export function closeParchmentHub() {
+  const modal = document.getElementById('parchment-hub-modal');
+  if (modal) modal.classList.add('hidden');
+}
+
+function updateTopPartyPill() {
+  const label = document.getElementById('top-party-label');
+  const dot = document.getElementById('top-party-dot');
+  if (!label || !dot) return;
+
+  if (netState.mode === 'host' && netState.room.status === 'ready' && netState.room.code) {
+    label.textContent = `Room ${formatRoomCode(netState.room.code)}`;
+    dot.classList.remove('hidden');
+  } else if (netState.mode === 'guest' && netState.guestPeer.status === 'connected' && netState.guestPeer.roomCode) {
+    label.textContent = `Room ${formatRoomCode(netState.guestPeer.roomCode)}`;
+    dot.classList.remove('hidden');
+  } else {
+    label.textContent = 'Party Room';
+    dot.classList.add('hidden');
+  }
 }
 
 function renderQrCode(inviteUrl) {
@@ -74,7 +153,7 @@ function renderQrCode(inviteUrl) {
   }
 
   lastQrUrl = '';
-  qrBox.innerHTML = '<span class="text-[10px] font-bold text-slate-500 leading-tight px-1">QR unavailable offline — share the link or code</span>';
+  qrBox.innerHTML = '<span class="text-[10px] font-bold text-[#724b2e] leading-tight px-1">QR unavailable offline — share the link or code</span>';
 }
 
 export function renderGuestStatus() {
@@ -82,6 +161,7 @@ export function renderGuestStatus() {
   const joinBtn = document.getElementById('btn-join-room-code');
   const disconnectBtn = document.getElementById('btn-guest-disconnect');
   const fallbackDetails = document.getElementById('guest-manual-fallback');
+  updateTopPartyPill();
   if (!statusEl || !joinBtn || !disconnectBtn) return;
 
   const gp = netState.guestPeer;
@@ -89,7 +169,7 @@ export function renderGuestStatus() {
   if (gp.status === 'idle') {
     statusEl.classList.add('hidden');
     joinBtn.disabled = false;
-    joinBtn.textContent = '⚡ Join Party Room';
+    joinBtn.textContent = 'Join Party Room';
     disconnectBtn.classList.add('hidden');
   } else if (gp.status === 'connecting') {
     const stageText = gp.stage === 'signing_in'
@@ -97,23 +177,23 @@ export function renderGuestStatus() {
       : gp.stage === 'joining'
         ? `Joining room <strong>${formatRoomCode(gp.roomCode)}</strong>...`
         : `Connecting to room <strong>${formatRoomCode(gp.roomCode)}</strong>...`;
-    statusEl.className = 'rounded-xl border border-sky-500/40 bg-sky-950/60 text-sky-200 px-3.5 py-2.5 text-xs sm:text-sm font-semibold flex items-center gap-2';
-    statusEl.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-ping shrink-0"></span><span>${stageText}</span>`;
+    statusEl.className = 'rounded-xl border-2 border-[#b57a17] bg-[#fff1cc] text-[#593405] px-3.5 py-2.5 text-xs sm:text-sm font-bold flex items-center gap-2';
+    statusEl.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-[#d8962a] animate-ping shrink-0"></span><span>${stageText}</span>`;
     joinBtn.disabled = true;
     joinBtn.textContent = gp.stage === 'signing_in' ? 'Sign In...' : 'Joining...';
     disconnectBtn.classList.remove('hidden');
   } else if (gp.status === 'connected') {
     const hostLabel = gp.hostName ? `${gp.hostName}'s Room` : `Room ${formatRoomCode(gp.roomCode)}`;
-    statusEl.className = 'rounded-xl border border-emerald-500/50 bg-emerald-950/70 text-emerald-200 px-3.5 py-2.5 text-xs sm:text-sm font-bold flex items-center gap-2';
-    statusEl.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span><span>Connected to ${hostLabel}! Waiting for Host to launch a game...</span>`;
+    statusEl.className = 'rounded-xl border-2 border-[#14745e] bg-[#e0f2ec] text-[#0c4a3c] px-3.5 py-2.5 text-xs sm:text-sm font-bold flex items-center gap-2';
+    statusEl.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-[#14745e] shrink-0"></span><span>Connected to ${hostLabel}! Waiting for Host to launch a game...</span>`;
     joinBtn.disabled = true;
-    joinBtn.textContent = '● Connected';
+    joinBtn.textContent = 'Connected';
     disconnectBtn.classList.remove('hidden');
   } else if (gp.status === 'unavailable' || gp.status === 'error') {
-    statusEl.className = 'rounded-xl border border-rose-500/45 bg-rose-950/70 text-rose-200 px-3.5 py-2.5 text-xs sm:text-sm font-semibold';
+    statusEl.className = 'rounded-xl border-2 border-[#a5241d] bg-[#ffe6e1] text-[#69130f] px-3.5 py-2.5 text-xs sm:text-sm font-bold';
     statusEl.textContent = gp.errorMsg || 'Unable to join room.';
     joinBtn.disabled = false;
-    joinBtn.textContent = '⚡ Join Party Room';
+    joinBtn.textContent = 'Join Party Room';
     disconnectBtn.classList.add('hidden');
     if (gp.status === 'unavailable' && fallbackDetails) {
       fallbackDetails.open = true;
@@ -121,7 +201,7 @@ export function renderGuestStatus() {
   } else {
     statusEl.classList.add('hidden');
     joinBtn.disabled = false;
-    joinBtn.textContent = '⚡ Join Party Room';
+    joinBtn.textContent = 'Join Party Room';
     disconnectBtn.classList.add('hidden');
   }
 }
@@ -138,6 +218,7 @@ export function returnRoomToHub() {
 
 export function returnToLobbyView() {
   lobbyCallbacks.onCleanupGames();
+  document.body.classList.remove('in-game');
 
   const modalIds = [
     'ek-game-view',
@@ -155,20 +236,28 @@ export function returnToLobbyView() {
   });
 
   document.getElementById('lobby-view').classList.remove('hidden');
-  if (netState.mode === 'host' || netState.mode === 'solo') {
+  if (netState.mode === 'host') {
     document.getElementById('role-select-card').classList.add('hidden');
+    document.getElementById('guest-panel').classList.add('hidden');
     document.getElementById('host-panel').classList.remove('hidden');
     renderHostLobby();
+    openParchmentHub('party');
   } else if (netState.mode === 'guest') {
     document.getElementById('role-select-card').classList.add('hidden');
+    document.getElementById('host-panel').classList.add('hidden');
     document.getElementById('guest-panel').classList.remove('hidden');
     renderGuestStatus();
+    openParchmentHub('party');
+  } else {
+    closeParchmentHub();
+    updateTopPartyPill();
   }
 }
 
 export function renderHostLobby() {
   const isSolo = netState.mode === 'solo';
   document.getElementById('host-mode-badge').textContent = isSolo ? 'Solo Practice Room' : 'Host Control Room';
+  updateTopPartyPill();
 
   const quickCard = document.getElementById('host-quick-join-card');
   const manualFallback = document.getElementById('host-manual-fallback');
@@ -192,31 +281,31 @@ export function renderHostLobby() {
     const pill = document.getElementById('host-room-status-pill');
     const errEl = document.getElementById('host-room-error');
     if (status === 'ready') {
-      pill.textContent = '● Room Live — Ready for Friends';
-      pill.className = 'px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-bold';
+      pill.textContent = '● Room Live — Ready';
+      pill.className = 'px-2.5 py-0.5 rounded-full bg-[#e0f2ec] border border-[#14745e] text-[#0c4a3c] text-[11px] font-bold';
       errEl.classList.add('hidden');
     } else if (status === 'signing_in') {
       pill.textContent = '◌ Signing in with Google...';
-      pill.className = 'px-2.5 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-200 text-[11px] font-bold';
+      pill.className = 'px-2.5 py-0.5 rounded-full bg-[#fff1cc] border border-[#b57a17] text-[#593405] text-[11px] font-bold';
       errEl.classList.add('hidden');
     } else if (status === 'creating') {
       pill.textContent = '◌ Opening Room...';
-      pill.className = 'px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[11px] font-bold';
+      pill.className = 'px-2.5 py-0.5 rounded-full bg-[#fff1cc] border border-[#b57a17] text-[#593405] text-[11px] font-bold';
       errEl.classList.add('hidden');
     } else if (status === 'unavailable') {
-      pill.textContent = '⚠ Offline — Use Manual Fallback';
-      pill.className = 'px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[11px] font-bold';
+      pill.textContent = '⚠ Offline — Manual Fallback';
+      pill.className = 'px-2.5 py-0.5 rounded-full bg-[#fff1cc] border border-[#b57a17] text-[#593405] text-[11px] font-bold';
       errEl.textContent = errorMsg || 'Quick-Join signaling is unavailable — use Manual Fallback below.';
       errEl.classList.remove('hidden');
       if (manualFallback) manualFallback.open = true;
     } else if (status === 'error') {
       pill.textContent = '⚠ Room Error';
-      pill.className = 'px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300 text-[11px] font-bold';
+      pill.className = 'px-2.5 py-0.5 rounded-full bg-[#ffe6e1] border border-[#a5241d] text-[#69130f] text-[11px] font-bold';
       errEl.textContent = errorMsg || 'Could not open Quick-Join room.';
       errEl.classList.remove('hidden');
     } else {
       pill.textContent = '◌ Preparing Room...';
-      pill.className = 'px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-600 text-slate-300 text-[11px] font-bold';
+      pill.className = 'px-2.5 py-0.5 rounded-full bg-[#e8d5b3] border border-[#c7a97e] text-[#4a2511] text-[11px] font-bold';
       errEl.classList.add('hidden');
     }
   }
@@ -224,23 +313,23 @@ export function renderHostLobby() {
   // Roster
   const rosterEl = document.getElementById('host-roster-list');
   let rosterHtml = `
-    <div class="p-2.5 rounded-lg bg-emerald-950/70 border border-emerald-500/40 flex items-center gap-2">
-      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+    <div class="p-2.5 rounded-xl bg-[#e0f2ec] border-2 border-[#14745e] flex items-center gap-2">
+      <span class="w-2.5 h-2.5 rounded-full bg-[#14745e] shrink-0"></span>
       <div class="truncate">
-        <div class="text-xs font-extrabold text-white truncate">${netState.localName}</div>
-        <div class="text-[10px] text-emerald-300 font-semibold">Player 1 (Host)</div>
+        <div class="font-display text-xs font-bold text-[#0c4a3c] truncate">${netState.localName}</div>
+        <div class="text-[10px] text-[#14745e] font-bold">Player 1 (Host)</div>
       </div>
     </div>
   `;
 
   if (isSolo) {
-    ['Bot Whiskers', 'Bot Boom'].forEach((bName, i) => {
+    ['Yuki (Bot)', 'Kenji (Bot)'].forEach((bName, i) => {
       rosterHtml += `
-        <div class="p-2.5 rounded-lg bg-purple-950/60 border border-purple-500/40 flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-purple-400 shrink-0"></span>
+        <div class="p-2.5 rounded-xl bg-[#fff3d6] border-2 border-[#d49635] flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#d49635] shrink-0"></span>
           <div class="truncate">
-            <div class="text-xs font-extrabold text-white truncate">${bName}</div>
-            <div class="text-[10px] text-purple-300 font-semibold">AI Bot ${i + 1}</div>
+            <div class="font-display text-xs font-bold text-[#4a2511] truncate">${bName}</div>
+            <div class="text-[10px] text-[#8a5710] font-bold">AI Opponent ${i + 1}</div>
           </div>
         </div>
       `;
@@ -249,20 +338,24 @@ export function renderHostLobby() {
     netState.guestSlots.forEach((slot) => {
       const isConn = slot.status === 'connected';
       const isJoining = slot.status === 'connecting';
-      const dotClass = isConn ? 'bg-emerald-400' : isJoining ? 'bg-sky-400 animate-ping' : 'bg-slate-600';
-      const borderClass = isConn ? 'bg-emerald-950/70 border-emerald-500/40' : isJoining ? 'bg-sky-950/50 border-sky-500/40' : 'bg-slate-900/70 border-slate-800';
+      const dotClass = isConn ? 'bg-[#14745e]' : isJoining ? 'bg-[#d8962a] animate-ping' : 'bg-[#bfa482]';
+      const boxClass = isConn
+        ? 'bg-[#e0f2ec] border-[#14745e]'
+        : isJoining
+          ? 'bg-[#fff1cc] border-[#b57a17]'
+          : 'bg-[#fffdf7] border-[#d6bc94]';
       const kickBtn = isConn
-        ? `<button data-kick-slot="${slot.slotIndex}" class="ml-auto w-6 h-6 rounded-md bg-slate-800/90 hover:bg-rose-600 text-slate-300 hover:text-white text-[10px] font-black shrink-0" title="Remove ${slot.guestName}">✕</button>`
+        ? `<button data-kick-slot="${slot.slotIndex}" class="ml-auto w-6 h-6 rounded-md bg-[#ffe6e1] hover:bg-[#b82924] text-[#8a231c] hover:text-white text-[10px] font-black shrink-0 border border-[#d67a70]" title="Remove ${slot.guestName}">✕</button>`
         : '';
 
       rosterHtml += `
-        <div class="p-2.5 rounded-lg ${borderClass} border flex items-center gap-2">
+        <div class="p-2.5 rounded-xl ${boxClass} border-2 flex items-center gap-2">
           <span class="w-2.5 h-2.5 rounded-full ${dotClass} shrink-0"></span>
           <div class="min-w-0 truncate">
-            <div class="text-xs font-extrabold ${isConn || isJoining ? 'text-white' : 'text-slate-500'} truncate">
+            <div class="font-display text-xs font-bold ${isConn || isJoining ? 'text-[#3b1e0d]' : 'text-[#967052]'} truncate">
               ${isConn ? slot.guestName : isJoining ? 'Joining...' : 'Open Seat'}
             </div>
-            <div class="text-[10px] ${isConn ? 'text-emerald-300' : isJoining ? 'text-sky-300' : 'text-slate-500'} font-semibold">${slot.label}</div>
+            <div class="text-[10px] ${isConn ? 'text-[#14745e]' : isJoining ? 'text-[#8a5710]' : 'text-[#967052]'} font-bold">${slot.label}</div>
           </div>
           ${kickBtn}
         </div>
@@ -284,83 +377,75 @@ export function renderHostLobby() {
 
   const hintEl = document.getElementById('host-start-hint');
   if (isSolo) {
-    hintEl.innerHTML = `<strong class="text-purple-300">Solo Practice Ready!</strong> Pick either game below to test against 2 AI bots.`;
+    hintEl.innerHTML = `<strong class="text-[#14745e]">Solo Practice Ready!</strong> Pick either game below to play against 2 bots.`;
   } else if (canLaunch) {
-    hintEl.innerHTML = `<strong class="text-emerald-400">${connectedCount + 1} Players connected!</strong> Choose any game below to launch for the room.`;
+    hintEl.innerHTML = `<strong class="text-[#14745e]">${connectedCount + 1} Players connected!</strong> Choose any game below to launch.`;
   } else {
-    hintEl.innerHTML = `Share your <strong class="text-amber-300">Room Code</strong>, link, or QR code above — once 1 friend joins, you can launch!`;
+    hintEl.innerHTML = `Share your <strong>Room Code</strong>, link, or QR code above — once 1 friend joins, you can launch!`;
   }
 
   if (isSolo) return;
 
-  // Render Legacy Manual Fallback Seats
+  // Render Legacy Manual Fallback Seats in Warm Parchment
   const slotsContainer = document.getElementById('guest-slots-container');
   slotsContainer.innerHTML = '';
 
   netState.guestSlots.forEach((slot) => {
     const card = document.createElement('div');
-    card.className = 'bg-slate-950/85 border border-slate-800 rounded-xl p-4 flex flex-col justify-between gap-3';
+    card.className = 'parch-card p-3.5 flex flex-col justify-between gap-3';
 
     if (slot.status === 'connected') {
       const modeTag = slot.transport === 'firebase' ? 'Firebase Live Sync' : 'Manual WebRTC Active';
       card.innerHTML = `
         <div class="flex items-center justify-between">
-          <span class="text-xs font-black uppercase text-emerald-400">${slot.label}</span>
-          <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">● Connected</span>
+          <span class="font-display text-xs font-bold uppercase text-[#14745e]">${slot.label}</span>
+          <span class="px-2 py-0.5 rounded-full bg-[#e0f2ec] text-[#0c4a3c] text-[10px] font-bold">● Connected</span>
         </div>
-        <div class="py-3 text-center">
-          <div class="text-base font-black text-white">${slot.guestName}</div>
-          <div class="text-xs text-slate-400 mt-1">${modeTag}</div>
+        <div class="py-2 text-center">
+          <div class="font-display text-base font-bold text-[#3b1e0d]">${slot.guestName}</div>
+          <div class="text-xs text-[#724b2e]">${modeTag}</div>
         </div>
-        <button data-reset-slot="${slot.slotIndex}" class="w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">
+        <button data-reset-slot="${slot.slotIndex}" class="parch-btn-sand w-full py-1.5 rounded-lg text-xs">
           Disconnect Seat
         </button>
       `;
     } else if (slot.status === 'empty' || slot.status === 'gathering') {
       card.innerHTML = `
         <div class="flex items-center justify-between">
-          <span class="text-xs font-black uppercase text-slate-300">${slot.label}</span>
-          <span class="text-[10px] font-semibold text-slate-500">Empty</span>
+          <span class="font-display text-xs font-bold uppercase text-[#4a2511]">${slot.label}</span>
+          <span class="text-[10px] font-bold text-[#967052]">Empty</span>
         </div>
-        <p class="text-xs text-slate-400">Generate a manual SDP invite code for ${slot.label}.</p>
-        <button
-          data-gen-invite="${slot.slotIndex}"
-          ${slot.status === 'gathering' ? 'disabled' : ''}
-          class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:bg-slate-700 text-slate-950 font-extrabold text-xs shadow transition"
-        >
+        <p class="text-xs text-[#724b2e]">Generate a manual SDP invite code for ${slot.label}.</p>
+        <button data-gen-invite="${slot.slotIndex}" ${slot.status === 'gathering' ? 'disabled' : ''} class="parch-btn-amber w-full py-2 rounded-xl text-xs">
           ${slot.status === 'gathering' ? 'Gathering ICE...' : 'Generate Invite Code'}
         </button>
       `;
     } else if (slot.status === 'waiting_answer') {
       card.innerHTML = `
         <div class="flex items-center justify-between">
-          <span class="text-xs font-black uppercase text-amber-400">${slot.label}</span>
-          <span class="text-[10px] font-bold text-amber-300">Awaiting Reply</span>
+          <span class="font-display text-xs font-bold uppercase text-[#8a5710]">${slot.label}</span>
+          <span class="text-[10px] font-bold text-[#8a5710]">Awaiting Reply</span>
         </div>
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold text-slate-300">1. Share Invite:</span>
-            <button data-copy-invite="${slot.slotIndex}" class="px-2.5 py-1 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px]">
-              Copy Invite
-            </button>
+            <span class="text-[11px] font-bold text-[#4a2511]">1. Share Invite:</span>
+            <button data-copy-invite="${slot.slotIndex}" class="parch-btn-amber px-2.5 py-1 rounded text-[11px]">Copy Invite</button>
           </div>
-          <textarea readonly rows="2" class="w-full p-2 rounded-lg bg-slate-900 border border-slate-700 text-[10px] font-mono text-amber-200">${slot.offerCode}</textarea>
+          <textarea readonly rows="2" class="parch-input font-mono-code text-[10px] p-2">${slot.offerCode}</textarea>
         </div>
-        <div class="space-y-1.5 pt-1 border-t border-slate-800">
-          <span class="text-[11px] font-bold text-slate-300 block">2. Paste Guest Reply:</span>
-          <textarea id="reply-input-${slot.slotIndex}" rows="2" placeholder="Paste Reply Code here..." class="w-full p-2 rounded-lg bg-slate-900 border border-slate-700 text-[10px] font-mono text-emerald-300"></textarea>
-          <button data-connect-slot="${slot.slotIndex}" class="w-full py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs">
-            Connect ${slot.label}
-          </button>
+        <div class="space-y-1.5 pt-1 border-t border-dashed border-[#c9ac82]">
+          <span class="text-[11px] font-bold text-[#4a2511] block">2. Paste Guest Reply:</span>
+          <textarea id="reply-input-${slot.slotIndex}" rows="2" placeholder="Paste Reply Code here..." class="parch-input font-mono-code text-[10px] p-2"></textarea>
+          <button data-connect-slot="${slot.slotIndex}" class="parch-btn-teal w-full py-1.5 rounded-lg text-xs">Connect ${slot.label}</button>
         </div>
       `;
     } else {
       card.innerHTML = `
         <div class="flex items-center justify-between">
-          <span class="text-xs font-black uppercase text-sky-400">${slot.label}</span>
-          <span class="text-[10px] font-bold text-sky-300">Connecting...</span>
+          <span class="font-display text-xs font-bold uppercase text-[#14745e]">${slot.label}</span>
+          <span class="text-[10px] font-bold text-[#14745e]">Connecting...</span>
         </div>
-        <div class="py-4 text-center text-xs text-slate-300">Establishing P2P link...</div>
+        <div class="py-4 text-center text-xs text-[#724b2e]">Establishing P2P link...</div>
       `;
     }
     slotsContainer.appendChild(card);
@@ -394,7 +479,70 @@ export function initLobbyUI({ onLaunchGame, onCleanupGames }) {
   const guestNameInput = document.getElementById('guest-name-input');
   const guestCodeInput = document.getElementById('guest-room-code-input');
 
-  // Keep nickname inputs synchronized across lobby & quick-join panel
+  // Home screen live deck showcase + Swap Game interactions
+  setFeaturedGame('ek');
+  document.querySelectorAll('[data-select-featured]').forEach((deck) => {
+    deck.addEventListener('click', () => {
+      setFeaturedGame(deck.dataset.selectFeatured);
+    });
+    deck.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        setFeaturedGame(deck.dataset.selectFeatured);
+      }
+    });
+  });
+  document.querySelectorAll('[data-swap-to]').forEach((bubble) => {
+    bubble.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setFeaturedGame(bubble.dataset.swapTo);
+    });
+  });
+
+  // Home dock & corner buttons
+  const playHeroBtn = document.getElementById('btn-home-play');
+  if (playHeroBtn) {
+    playHeroBtn.addEventListener('click', () => {
+      if (netState.mode === 'host') {
+        const participants = getActiveParticipants();
+        if (participants.length >= 2) {
+          closeParchmentHub();
+          onLaunchGame(featuredGameKey, participants);
+          return;
+        }
+        openParchmentHub('party');
+        return;
+      }
+      netState.mode = 'solo';
+      netState.localPlayerId = 'p1';
+      netState.localName = getSanitizedName('You');
+      closeParchmentHub();
+      onLaunchGame(featuredGameKey, getActiveParticipants());
+    });
+  }
+
+  document.getElementById('btn-dock-games').addEventListener('click', () => openParchmentHub('games'));
+  document.getElementById('btn-dock-party').addEventListener('click', () => openParchmentHub('party'));
+  document.getElementById('btn-top-party-room').addEventListener('click', () => openParchmentHub('party'));
+  document.getElementById('btn-dock-rules').addEventListener('click', () => openParchmentHub('rules'));
+  document.getElementById('btn-dock-solo').addEventListener('click', () => {
+    netState.mode = 'solo';
+    netState.localPlayerId = 'p1';
+    netState.localName = getSanitizedName('You');
+    closeParchmentHub();
+    onLaunchGame(featuredGameKey, getActiveParticipants());
+  });
+
+  // Parchment Hub close & tab switching
+  document.getElementById('btn-close-parchment-hub').addEventListener('click', closeParchmentHub);
+  document.getElementById('parchment-hub-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'parchment-hub-modal') closeParchmentHub();
+  });
+  document.querySelectorAll('[data-hub-tab]').forEach((tabBtn) => {
+    tabBtn.addEventListener('click', () => openParchmentHub(tabBtn.dataset.hubTab));
+  });
+
+  // Sync nickname inputs
   if (mainNameInput && guestNameInput) {
     mainNameInput.addEventListener('input', () => {
       if (guestNameInput.value !== mainNameInput.value) guestNameInput.value = mainNameInput.value;
@@ -404,7 +552,6 @@ export function initLobbyUI({ onLaunchGame, onCleanupGames }) {
     });
   }
 
-  // Format room code cleanly as XXX-XXX while typing
   if (guestCodeInput) {
     guestCodeInput.addEventListener('input', () => {
       guestCodeInput.value = formatRoomCode(guestCodeInput.value);
@@ -448,17 +595,21 @@ export function initLobbyUI({ onLaunchGame, onCleanupGames }) {
 
   document.getElementById('btn-host-back').addEventListener('click', () => {
     hostCloseRoom();
+    netState.mode = null;
     document.getElementById('host-panel').classList.add('hidden');
     document.getElementById('role-select-card').classList.remove('hidden');
+    updateTopPartyPill();
   });
 
   document.getElementById('btn-guest-back').addEventListener('click', () => {
     guestDisconnect(true);
+    netState.mode = null;
     clearRoomParamFromUrl();
     const banner = document.getElementById('guest-invite-banner');
     if (banner) banner.classList.add('hidden');
     document.getElementById('guest-panel').classList.add('hidden');
     document.getElementById('role-select-card').classList.remove('hidden');
+    updateTopPartyPill();
   });
 
   // Host Quick-Join Controls
@@ -466,24 +617,21 @@ export function initLobbyUI({ onLaunchGame, onCleanupGames }) {
     if (!netState.room.code) return;
     copyTextToClipboard(formatRoomCode(netState.room.code), `Copied Room Code ${formatRoomCode(netState.room.code)}!`);
   });
-
   document.getElementById('btn-regen-room-code').addEventListener('click', () => {
     hostStartQuickRoom();
     showToast('Generated a fresh room code.', 'info');
   });
-
   document.getElementById('btn-copy-invite-link').addEventListener('click', () => {
     const url = document.getElementById('host-invite-link-input').value;
     if (!url) return;
     copyTextToClipboard(url, 'Invite link copied! Send it to friends.');
   });
-
   document.getElementById('btn-share-invite-link').addEventListener('click', async () => {
     const url = document.getElementById('host-invite-link-input').value;
     if (!url || typeof navigator.share !== 'function') return;
     try {
       await navigator.share({
-        title: 'Join my P2P Tabletop Arcade party!',
+        title: 'Join my Tabletop Arcade party!',
         text: `Join Room ${formatRoomCode(netState.room.code)} for Exploding Kittens & UNO:`,
         url
       });
@@ -495,7 +643,6 @@ export function initLobbyUI({ onLaunchGame, onCleanupGames }) {
     netState.localName = getSanitizedName('Guest');
     guestJoinByRoomCode(guestCodeInput ? guestCodeInput.value : '');
   });
-
   document.getElementById('btn-guest-disconnect').addEventListener('click', () => {
     guestDisconnect(false);
   });
@@ -504,12 +651,13 @@ export function initLobbyUI({ onLaunchGame, onCleanupGames }) {
   document.getElementById('btn-launch-ek').addEventListener('click', () => {
     const participants = getActiveParticipants();
     if (participants.length < 2) return;
+    closeParchmentHub();
     onLaunchGame('ek', participants);
   });
-
   document.getElementById('btn-launch-uno').addEventListener('click', () => {
     const participants = getActiveParticipants();
     if (participants.length < 2) return;
+    closeParchmentHub();
     onLaunchGame('uno', participants);
   });
 
@@ -527,7 +675,6 @@ export function initLobbyUI({ onLaunchGame, onCleanupGames }) {
       showToast('Use Ctrl+V / long-press Paste inside the box.', 'warn');
     }
   });
-
   document.getElementById('btn-generate-answer').addEventListener('click', () => {
     const code = document.getElementById('guest-offer-input').value;
     if (!code.trim()) {
@@ -537,13 +684,12 @@ export function initLobbyUI({ onLaunchGame, onCleanupGames }) {
     netState.localName = getSanitizedName('Guest');
     guestCreateReply(code);
   });
-
   document.getElementById('btn-copy-answer').addEventListener('click', () => {
     const ans = document.getElementById('guest-answer-output').value;
     copyTextToClipboard(ans, 'Reply Code copied! Send it back to the Host.');
   });
 
-  // Auto-open Guest Quick-Join when landing via ?room=CODE invite link or QR code
+  // Auto-open Guest Quick-Join inside Parchment Hub when landing via ?room=CODE invite link or QR code
   try {
     const params = new URLSearchParams(window.location.search);
     const roomParam = normalizeRoomCode(params.get('room') || '');
@@ -561,6 +707,7 @@ export function initLobbyUI({ onLaunchGame, onCleanupGames }) {
       }
       if (guestCodeInput) guestCodeInput.value = formatted;
       renderGuestStatus();
+      openParchmentHub('party');
       if (guestNameInput) guestNameInput.focus();
     }
   } catch (e) {}

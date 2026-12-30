@@ -3,1023 +3,1029 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>P2P Tabletop Arcade — Exploding Kittens & UNO</title>
+  <title>Tabletop Arcade — Exploding Kittens & UNO</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E🃏%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/jpeg" href="./assets/mascot-kitten.jpg" />
   <link rel="stylesheet" href="./css/styles.css" />
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
 </head>
-<body class="flex flex-col justify-between">
+<body class="wood-table-bg">
 
-  <!-- Toast Banner -->
-  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 w-11/12 max-w-md"></div>
+  <!-- Toast Notification Stack -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[70] flex flex-col items-center gap-2 w-11/12 max-w-md"></div>
 
-  <!-- Flying Card Animation Overlay Layer -->
+  <!-- Flying Card 3D Animation Layer -->
   <div id="flying-cards-layer" class="fixed inset-0 pointer-events-none z-50 overflow-hidden"></div>
 
-  <!-- Global Floating 3D & Audio Controls -->
-  <div class="fixed bottom-3 right-3 z-40 flex items-center gap-2">
+  <!-- Global Top-Left Corner Controls (Shifts next to ← button when inside a game) -->
+  <div id="global-top-left-controls">
     <button
       id="btn-3d-toggle"
-      class="px-3 py-1.5 rounded-full bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-amber-200 shadow-lg flex items-center gap-1.5"
-      title="Toggle 3D Card Effects &amp; Tilt"
+      class="corner-circle-btn"
+      title="3D Card Effects: On (tap for Flat 2D)"
+      aria-label="Toggle 3D Card Effects"
     >
-      <span id="fx3d-icon">✨</span>
-      <span id="fx3d-label" class="hidden sm:inline">3D On</span>
+      <span id="fx3d-icon" class="inline-flex items-center justify-center">
+        <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3.2"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.4 1.1.04 0 .08.01.11.01H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </span>
+      <span id="fx3d-label" class="sr-only">3D On</span>
     </button>
+
     <button
       id="btn-sound-toggle"
-      class="px-3 py-1.5 rounded-full bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300 shadow-lg flex items-center gap-1.5"
-      title="Toggle Sound Effects"
+      class="corner-wood-btn"
+      title="Sound Effects: On"
+      aria-label="Toggle Sound Effects"
     >
-      <span id="sound-icon">🔊</span>
-      <span id="sound-label" class="hidden sm:inline">SFX On</span>
+      <span id="sound-icon" class="inline-flex items-center justify-center">
+        <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+      </span>
+      <span id="sound-label" class="sr-only">SFX On</span>
     </button>
   </div>
 
   <!-- =========================================================
-       VIEW 1: PERSISTENT WEBRTC LOBBY & ARCADE HUB
+       VIEW 1: LIVE SUNLIT WOOD TABLETOP HOME SCREEN
        ========================================================= -->
-  <div id="lobby-view" class="w-full max-w-5xl mx-auto px-4 py-6 sm:py-8 flex flex-col gap-6">
-    <!-- Header -->
-    <header class="text-center space-y-2.5">
-      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-indigo-950/90 border border-indigo-500/40 text-indigo-300 text-xs font-semibold tracking-wide uppercase">
-        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        Serverless WebRTC P2P Tabletop Collection
+  <div id="lobby-view" class="home-screen">
+    <!-- Ambient Tabletop Props (Home layout) -->
+    <div class="table-props-layer" aria-hidden="true">
+      <img src="./assets/prop-teacup.png" alt="" class="table-prop prop-teacup-home" draggable="false" />
+      <img src="./assets/prop-cloth.png" alt="" class="table-prop prop-cloth-home" draggable="false" />
+      <img src="./assets/prop-bell.png" alt="" class="table-prop prop-bell-home" draggable="false" />
+      <img src="./assets/prop-chips.png" alt="" class="table-prop prop-chips-home" draggable="false" />
+    </div>
+
+    <!-- Top-Right Party Room Pill -->
+    <button id="btn-top-party-room" class="corner-party-pill" type="button">
+      <span id="top-party-dot" class="party-live-dot hidden"></span>
+      <span id="top-party-label">Party Room</span>
+    </button>
+
+    <!-- Chunky Outlined Title Logo & Mascot Badge -->
+    <header class="home-hero-lockup">
+      <div class="mascot-badge">
+        <img src="./assets/mascot-kitten.jpg" alt="Tabletop Arcade Bomb Kitten mascot" draggable="false" />
       </div>
-      <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white drop-shadow">
-        P2P Tabletop <span class="text-amber-400">Arcade</span>
-      </h1>
-      <p class="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto">
-        Browse our multiplayer party card &amp; board collection below. Connect once via serverless peer-to-peer WebRTC (2–4 players) and switch games seamlessly in the same room.
-      </p>
+      <div class="arcade-logo-wrap">
+        <svg class="logo-sparkle logo-sparkle-left" viewBox="0 0 24 24" fill="#FFE680" stroke="#3E1F0E" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2l2.6 6.9L21.5 11.5l-6.9 2.6L12 21l-2.6-6.9L2.5 11.5l6.9-2.6z"></path>
+        </svg>
+        <h1 class="arcade-logo-text" aria-label="Tabletop Arcade">
+          TABLETOP<br class="logo-line-break" /> ARCADE!
+        </h1>
+        <svg class="logo-sparkle logo-sparkle-right" viewBox="0 0 24 24" fill="#FFE680" stroke="#3E1F0E" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2l2.4 6.5L21 11l-6.6 2.5L12 20l-2.4-6.5L3 11l6.6-2.5z"></path>
+        </svg>
+      </div>
     </header>
 
-    <!-- =======================================================
-         MULTIPLAYER ROOM SETUP (HOST / JOIN / SOLO)
-         ======================================================= -->
-    <section id="room-setup-section" class="space-y-4">
-      <!-- Collapsible How-To-Test Guide -->
-      <details class="bg-slate-900/75 border border-slate-700/70 rounded-2xl p-4 text-sm text-slate-300 shadow-lg">
-        <summary class="font-bold text-amber-300 cursor-pointer select-none flex items-center justify-between">
-          <span>How to Connect 2–4 Devices (or Test in 2 Browser Tabs)</span>
-          <span class="text-xs bg-slate-800 px-2.5 py-1 rounded-lg text-slate-300">Tap to toggle</span>
-        </summary>
-        <ol class="mt-3 space-y-2 list-decimal list-inside text-xs sm:text-sm text-slate-300 leading-relaxed border-t border-slate-800 pt-3">
-          <li><strong class="text-white">Host:</strong> Enter your name and click <span class="text-amber-300 font-semibold">Host Arcade Room</span> to get a short 6-character <span class="text-amber-300 font-semibold">Room Code</span>, <span class="text-sky-300 font-semibold">Invite Link</span>, and scannable <span class="text-emerald-300 font-semibold">QR Code</span>.</li>
-          <li><strong class="text-white">Friends (Players 2–4):</strong> Scan the QR code, open the Invite Link, or enter the 6-character Room Code and tap <span class="text-sky-300 font-semibold">Join Party Room</span>—connects automatically in ~1 second!</li>
-          <li><strong class="text-white">Play:</strong> Launch <span class="text-rose-400 font-semibold">Exploding Kittens</span> or <span class="text-emerald-400 font-semibold">UNO Classic</span> in the same persistent room (expand <em>Manual Fallback</em> below if a strict firewall blocks signaling).</li>
-        </ol>
-      </details>
-
-      <!-- Step 1: Name & Mode Selection -->
-      <div id="role-select-card" class="bg-slate-900/85 backdrop-blur-md border border-slate-700/80 rounded-2xl p-5 sm:p-7 shadow-2xl space-y-6">
-        <div>
-          <label for="player-name-input" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
-            Your Player Nickname
-          </label>
-          <input
-            id="player-name-input"
-            type="text"
-            maxlength="16"
-            placeholder="e.g., Jordan"
-            class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white font-semibold focus:outline-none focus:border-amber-400 transition"
-          />
+    <!-- Centerpiece Interactive Decks Resting on the Wood Grain -->
+    <main class="home-showcase-stage" aria-label="Featured Games on Table">
+      <!-- Deck 1: Exploding Kittens -->
+      <div id="home-deck-ek" class="home-deck-group is-featured flex flex-col items-center" data-select-featured="ek" role="button" tabindex="0" aria-label="Feature Exploding Kittens">
+        <button id="swap-bubble-ek" type="button" class="home-swap-bubble hidden" data-swap-to="ek">Swap Game</button>
+        <div class="home-deck-fan">
+          <div class="showcase-mini-card showcase-ek-card-1">
+            <div class="home-ek-card-head">Bomb</div>
+            <div class="home-ek-card-art"><img src="./assets/cards/ek_bomb.jpg" alt="" draggable="false" /></div>
+          </div>
+          <div class="showcase-mini-card showcase-ek-card-2">
+            <div class="home-ek-card-head">Defuse</div>
+            <div class="home-ek-card-art"><img src="./assets/cards/ek_defuse.jpg" alt="" draggable="false" /></div>
+          </div>
+          <div class="showcase-mini-card showcase-ek-card-3">
+            <div class="home-ek-card-head">Taco Cat</div>
+            <div class="home-ek-card-art"><img src="./assets/cards/ek_cat_taco.jpg" alt="" draggable="false" /></div>
+          </div>
         </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <button
-            id="btn-choose-host"
-            class="p-4 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-extrabold text-left shadow-lg transition transform active:scale-98 flex flex-col justify-between gap-2"
-          >
-            <span class="text-xs uppercase tracking-wider bg-black/15 px-2 py-0.5 rounded w-fit">Player 1</span>
-            <div>
-              <div class="text-lg">Host Arcade Room</div>
-              <div class="text-xs font-semibold opacity-85">Invite Players 2–4 &amp; pick games</div>
-            </div>
-          </button>
-
-          <button
-            id="btn-choose-guest"
-            class="p-4 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-extrabold text-left shadow-lg transition transform active:scale-98 flex flex-col justify-between gap-2"
-          >
-            <span class="text-xs uppercase tracking-wider bg-black/20 px-2 py-0.5 rounded w-fit">Player 2 / 3 / 4</span>
-            <div>
-              <div class="text-lg">Join Arcade Room</div>
-              <div class="text-xs font-semibold opacity-90">Enter a 6-char Room Code or link</div>
-            </div>
-          </button>
-
-          <button
-            id="btn-solo-bots"
-            class="p-4 rounded-xl bg-gradient-to-br from-purple-600 to-indigo-700 hover:from-purple-500 hover:to-indigo-600 text-white font-extrabold text-left shadow-lg transition transform active:scale-98 flex flex-col justify-between gap-2"
-          >
-            <span class="text-xs uppercase tracking-wider bg-black/25 px-2 py-0.5 rounded w-fit">Instant Test</span>
-            <div>
-              <div class="text-lg">Solo vs 2 Bots</div>
-              <div class="text-xs font-semibold opacity-90">Test both games immediately</div>
-            </div>
-          </button>
-        </div>
+        <span class="home-deck-caption">Exploding Kittens</span>
       </div>
 
-      <!-- Step 2A: HOST PANEL (Persistent WebRTC Hub + Game Library Selector) -->
-      <div id="host-panel" class="hidden bg-slate-900/90 backdrop-blur-md border border-slate-700 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
-          <div>
-            <span id="host-mode-badge" class="text-xs font-bold uppercase tracking-wider text-amber-400">Host Control Room</span>
-            <h2 class="text-xl font-extrabold text-white">Room Roster &amp; Game Library</h2>
-          </div>
-          <button id="btn-host-back" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">
-            ← Leave Room
-          </button>
-        </div>
-
-        <!-- Quick-Join Room Code, Invite Link & QR Code (Hidden in Solo Mode) -->
-        <div id="host-quick-join-card" class="bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950/60 border border-amber-500/35 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs font-black uppercase tracking-wider text-amber-300">Instant Party Join</span>
-            <span id="host-room-status-pill" class="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[11px] font-bold">
-              ◌ Opening Room...
-            </span>
-          </div>
-
-          <div class="flex flex-col sm:flex-row items-center gap-4">
-            <!-- Code & Share Controls -->
-            <div class="flex-1 w-full space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-950/90 border border-slate-700/80 rounded-xl px-4 py-3">
-                <div>
-                  <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Room Code</div>
-                  <div id="host-room-code-display" class="text-2xl sm:text-3xl font-black font-mono tracking-[0.18em] text-amber-300 select-all">
-                    --- ---
-                  </div>
-                </div>
-                <div class="flex items-center gap-2">
-                  <button
-                    id="btn-copy-room-code"
-                    class="px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow transition"
-                  >
-                    Copy Code
-                  </button>
-                  <button
-                    id="btn-regen-room-code"
-                    class="px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-xs transition"
-                    title="Generate a new room code"
-                  >
-                    ↻ New Code
-                  </button>
-                </div>
-              </div>
-
-              <div class="space-y-1.5">
-                <label for="host-invite-link-input" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  1-Click Invite Link
-                </label>
-                <div class="flex flex-wrap sm:flex-nowrap gap-2">
-                  <input
-                    id="host-invite-link-input"
-                    type="text"
-                    readonly
-                    class="flex-1 min-w-0 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono text-sky-300 focus:outline-none"
-                  />
-                  <button
-                    id="btn-copy-invite-link"
-                    class="px-3.5 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs shrink-0 transition"
-                  >
-                    🔗 Copy Link
-                  </button>
-                  <button
-                    id="btn-share-invite-link"
-                    class="hidden px-3 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shrink-0 transition"
-                  >
-                    📤 Share
-                  </button>
-                </div>
-              </div>
-
-              <p id="host-room-error" class="hidden text-xs font-semibold text-rose-300 bg-rose-950/60 border border-rose-500/35 rounded-lg px-3 py-2"></p>
+      <!-- Deck 2: UNO Classic -->
+      <div id="home-deck-uno" class="home-deck-group is-secondary flex flex-col items-center" data-select-featured="uno" role="button" tabindex="0" aria-label="Feature UNO Classic">
+        <button id="swap-bubble-uno" type="button" class="home-swap-bubble" data-swap-to="uno">Swap Game</button>
+        <div class="home-deck-fan">
+          <div class="showcase-mini-card showcase-uno-card-1 card-red">
+            <div class="uno-card-inner">
+              <span class="absolute top-1 left-1.5 text-[10px] font-black text-white z-10">⇄</span>
+              <div class="uno-oval"><span class="uno-oval-content text-uno-red text-2xl">⇄</span></div>
             </div>
-
-            <!-- Scannable QR Code -->
-            <div class="flex flex-col items-center gap-1.5 shrink-0">
-              <div id="host-qr-box" class="w-32 h-32 bg-white rounded-xl p-2 shadow-lg flex items-center justify-center text-center text-[10px] font-bold text-slate-700">
-                QR Preview
-              </div>
-              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Scan to Join</span>
+          </div>
+          <div class="showcase-mini-card showcase-uno-card-2 card-yellow">
+            <div class="uno-card-inner">
+              <span class="absolute top-1 left-1.5 text-[10px] font-black text-white z-10">4</span>
+              <div class="uno-oval"><span class="uno-oval-content text-uno-yellow text-3xl">4</span></div>
+            </div>
+          </div>
+          <div class="showcase-mini-card showcase-uno-card-3 card-wild">
+            <div class="uno-card-inner">
+              <div class="wild-quadrant"><div class="bg-[#cf2c24]"></div><div class="bg-[#2464d9]"></div><div class="bg-[#f0be22]"></div><div class="bg-[#179148]"></div></div>
+              <span class="absolute top-1 left-1.5 text-[10px] font-black text-white z-10 drop-shadow">★</span>
+              <div class="uno-oval"><span class="uno-oval-content text-[#3b1e0d] text-xl">★</span></div>
             </div>
           </div>
         </div>
-
-        <!-- Connected Roster Summary -->
-        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4">
-          <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Connected Players (2 to 4)</div>
-          <div id="host-roster-list" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <!-- Populated dynamically -->
-          </div>
-        </div>
-
-        <!-- Legacy Manual Copy-Paste Fallback (Collapsed by default; Hidden in Solo Mode) -->
-        <details id="host-manual-fallback" class="bg-slate-950/60 border border-slate-800 rounded-xl p-3.5">
-          <summary class="text-xs font-bold text-slate-300 hover:text-amber-300 cursor-pointer select-none flex items-center justify-between gap-2">
-            <span>Offline / Manual WebRTC Fallback (Copy-Paste Codes)</span>
-            <span class="text-[10px] bg-slate-800 px-2 py-0.5 rounded text-slate-400">Toggle</span>
-          </summary>
-          <div id="guest-slots-wrapper" class="space-y-2 mt-3 pt-3 border-t border-slate-800">
-            <div class="text-[11px] text-slate-400">Use these direct SDP copy-paste seats if a strict firewall blocks PeerJS signaling.</div>
-            <div id="guest-slots-container" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <!-- 3 Guest Slots rendered by JS -->
-            </div>
-          </div>
-        </details>
-
-        <!-- Arcade Game Library Selector -->
-        <div class="space-y-3 pt-2 border-t border-slate-800">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="text-base font-black text-white">Choose a Game to Launch</h3>
-              <p id="host-start-hint" class="text-xs text-slate-400">
-                Connect at least <strong class="text-white">1 Guest (Player 2)</strong> to launch a multiplayer match.
-              </p>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <!-- Game Card 1: Exploding Kittens -->
-            <div class="bg-gradient-to-br from-rose-950/90 via-slate-900 to-slate-950 border border-rose-500/40 rounded-2xl p-4 flex flex-col justify-between gap-4 shadow-lg">
-              <div class="space-y-1.5">
-                <div class="flex items-center justify-between">
-                  <span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-black uppercase tracking-wider">Flagship Party Game</span>
-                  <span class="text-2xl">💣🐱</span>
-                </div>
-                <h4 class="text-lg font-black text-white">Exploding Kittens</h4>
-                <p class="text-xs text-slate-300 leading-relaxed">
-                  Russian-roulette card strategy! Draw cards without exploding. Defuse kittens, peek into the future, stack Attacks, steal with Cat pairs, and interrupt friends with live <strong class="text-rose-300">NOPE!</strong> cards.
-                </p>
-              </div>
-              <button
-                id="btn-launch-ek"
-                disabled
-                class="w-full py-3 rounded-xl bg-rose-600 disabled:bg-slate-800 disabled:text-slate-500 hover:bg-rose-500 text-white font-black text-sm shadow-lg transition cursor-pointer disabled:cursor-not-allowed"
-              >
-                Launch Exploding Kittens →
-              </button>
-            </div>
-
-            <!-- Game Card 2: UNO Classic -->
-            <div class="bg-gradient-to-br from-emerald-950/90 via-slate-900 to-slate-950 border border-emerald-500/40 rounded-2xl p-4 flex flex-col justify-between gap-4 shadow-lg">
-              <div class="space-y-1.5">
-                <div class="flex items-center justify-between">
-                  <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-black uppercase tracking-wider">House Rules Stacking</span>
-                  <span class="text-2xl">🃏🌈</span>
-                </div>
-                <h4 class="text-lg font-black text-white">UNO Classic</h4>
-                <p class="text-xs text-slate-300 leading-relaxed">
-                  Full 108-card deck with House Rules <strong class="text-rose-300">+2 / +4 Penalty Stacking</strong>, Skip, Reverse, and live UNO call/catch penalties. Uses the exact same connected room!
-                </p>
-              </div>
-              <button
-                id="btn-launch-uno"
-                disabled
-                class="w-full py-3 rounded-xl bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 hover:bg-emerald-400 text-slate-950 font-black text-sm shadow-lg transition cursor-pointer disabled:cursor-not-allowed"
-              >
-                Launch UNO Classic →
-              </button>
-            </div>
-          </div>
-        </div>
+        <span class="home-deck-caption">UNO Classic</span>
       </div>
+    </main>
 
-      <!-- Step 2B: GUEST PANEL -->
-      <div id="guest-panel" class="hidden bg-slate-900/90 backdrop-blur-md border border-slate-700 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-5">
-        <div class="flex items-center justify-between border-b border-slate-800 pb-4">
-          <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Join Party</span>
-            <h2 class="text-xl font-extrabold text-white">Join Host's Arcade Room</h2>
-          </div>
-          <button id="btn-guest-back" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">
-            ← Leave Room
-          </button>
-        </div>
+    <!-- Eagerly preload remaining EK card art so cards appear instantaneously -->
+    <div class="hidden" aria-hidden="true">
+      <img src="./assets/cards/ek_attack.jpg" alt="" loading="eager" />
+      <img src="./assets/cards/ek_nope.jpg" alt="" loading="eager" />
+      <img src="./assets/cards/ek_skip.jpg" alt="" loading="eager" />
+      <img src="./assets/cards/ek_shuffle.jpg" alt="" loading="eager" />
+      <img src="./assets/cards/ek_future.svg" alt="" loading="eager" />
+      <img src="./assets/cards/ek_favor.svg" alt="" loading="eager" />
+      <img src="./assets/cards/ek_cat_melon.jpg" alt="" loading="eager" />
+      <img src="./assets/cards/ek_cat_beard.jpg" alt="" loading="eager" />
+      <img src="./assets/cards/ek_cat_rainbow.jpg" alt="" loading="eager" />
+    </div>
 
-        <!-- Deep-Link Invite Banner -->
-        <div id="guest-invite-banner" class="hidden bg-sky-950/80 border border-sky-400/50 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold text-sky-200 flex items-center gap-2">
-          <span>🎉</span>
-          <span id="guest-invite-banner-text">Invited to Room — enter your name and tap Join!</span>
-        </div>
-
-        <!-- Primary PeerJS Quick-Join Form -->
-        <div id="guest-quick-join-box" class="bg-slate-950/80 border border-slate-700/80 rounded-2xl p-4 sm:p-5 space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label for="guest-name-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
-                Your Nickname
-              </label>
-              <input
-                id="guest-name-input"
-                type="text"
-                maxlength="16"
-                placeholder="e.g., Alex"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white font-semibold focus:outline-none focus:border-sky-400 transition"
-              />
-            </div>
-
-            <div>
-              <label for="guest-room-code-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
-                6-Character Room Code
-              </label>
-              <input
-                id="guest-room-code-input"
-                type="text"
-                maxlength="7"
-                placeholder="K7M-9P2"
-                autocomplete="off"
-                autocapitalize="characters"
-                spellcheck="false"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-amber-300 font-mono font-black tracking-[0.18em] uppercase text-center text-lg focus:outline-none focus:border-amber-400 transition"
-              />
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2.5">
-            <button
-              id="btn-join-room-code"
-              class="flex-1 sm:flex-none px-6 py-3 rounded-xl bg-gradient-to-r from-sky-500 to-blue-500 hover:from-sky-400 hover:to-blue-400 disabled:bg-slate-700 disabled:text-slate-400 text-slate-950 font-black text-sm shadow-lg transition cursor-pointer disabled:cursor-not-allowed"
-            >
-              ⚡ Join Party Room
-            </button>
-            <button
-              id="btn-guest-disconnect"
-              class="hidden px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200 transition"
-            >
-              Disconnect
-            </button>
-          </div>
-
-          <div id="guest-quick-status" class="hidden rounded-xl border px-3.5 py-2.5 text-xs sm:text-sm font-semibold"></div>
-        </div>
-
-        <!-- Legacy Manual Copy-Paste Fallback (Collapsed by default) -->
-        <details id="guest-manual-fallback" class="bg-slate-950/60 border border-slate-800 rounded-xl p-3.5">
-          <summary class="text-xs font-bold text-slate-300 hover:text-sky-300 cursor-pointer select-none flex items-center justify-between gap-2">
-            <span>Offline / Manual WebRTC Fallback (Paste Host Code)</span>
-            <span class="text-[10px] bg-slate-800 px-2 py-0.5 rounded text-slate-400">Toggle</span>
-          </summary>
-
-          <div class="space-y-4 mt-3 pt-3 border-t border-slate-800">
-            <!-- Step 1: Paste Host Offer -->
-            <div class="space-y-2">
-              <label class="block text-xs font-bold uppercase tracking-wider text-slate-300">
-                1. Paste Invite Code from Host
-              </label>
-              <div class="flex gap-2">
-                <textarea
-                  id="guest-offer-input"
-                  rows="3"
-                  placeholder="Paste the Invite Code shared by Player 1 here..."
-                  class="w-full p-3 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono text-emerald-300 focus:outline-none focus:border-sky-400"
-                ></textarea>
-                <button
-                  id="btn-paste-offer"
-                  class="px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 shrink-0"
-                >
-                  Paste
-                </button>
-              </div>
-              <button
-                id="btn-generate-answer"
-                class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm shadow transition"
-              >
-                Create Reply Code
-              </button>
-            </div>
-
-            <!-- Step 2: Copy Answer Back to Host -->
-            <div id="guest-answer-box" class="hidden space-y-2 pt-3 border-t border-slate-800">
-              <label class="block text-xs font-bold uppercase tracking-wider text-amber-300">
-                2. Send this Reply Code back to the Host
-              </label>
-              <div class="flex gap-2">
-                <textarea
-                  id="guest-answer-output"
-                  rows="3"
-                  readonly
-                  class="w-full p-3 rounded-xl bg-slate-950 border border-amber-500/50 text-xs font-mono text-amber-200 focus:outline-none"
-                ></textarea>
-                <button
-                  id="btn-copy-answer"
-                  class="px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shrink-0"
-                >
-                  Copy Reply
-                </button>
-              </div>
-              <div id="guest-connection-status" class="flex items-center gap-2 text-sm font-semibold text-sky-300 pt-1">
-                <span class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-ping"></span>
-                <span>Waiting for Host to paste your Reply Code and select a game...</span>
-              </div>
-            </div>
-          </div>
-        </details>
-      </div>
-    </section>
-
-    <!-- =======================================================
-         FEATURED GAMES SHOWCASE (HOME LIBRARY & ROADMAP)
-         ======================================================= -->
-    <section id="home-showcase-section" class="space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-        <div class="flex items-center gap-2">
-          <span class="text-lg">🎮</span>
-          <h2 class="text-lg sm:text-xl font-black text-white tracking-tight">Featured Games Library</h2>
-          <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-extrabold uppercase">
-            2 Playable Now
+    <!-- Tactile Bottom Action Bar (Desktop row / Mobile Play above 4 plaques) -->
+    <nav class="home-bottom-dock" aria-label="Main Menu">
+      <div class="dock-side-group">
+        <button id="btn-dock-games" type="button" class="dock-plaque-btn">
+          <span class="dock-plaque-icon">
+            <svg viewBox="0 0 64 64" class="w-12 h-12" aria-hidden="true">
+              <rect x="24" y="10" width="28" height="40" rx="5" transform="rotate(10 38 30)" fill="#FFF8E6" stroke="#3B1E0D" stroke-width="3.5"/>
+              <path d="M38 22l5 8h-10z" fill="#B82924"/>
+              <circle cx="38" cy="31" r="2.2" fill="#B82924"/>
+              <rect x="8" y="22" width="28" height="28" rx="6" transform="rotate(-10 22 36)" fill="#F5E5C0" stroke="#3B1E0D" stroke-width="3.5"/>
+              <circle cx="16" cy="31" r="2.6" fill="#3B1E0D"/>
+              <circle cx="28" cy="41" r="2.6" fill="#3B1E0D"/>
+              <circle cx="22" cy="36" r="2.6" fill="#3B1E0D"/>
+            </svg>
           </span>
-        </div>
-        <span class="text-xs text-slate-400 font-medium">Tap any game for rules &amp; quick-start</span>
-      </div>
+          <span class="dock-plaque-label">Games</span>
+        </button>
 
-      <!-- Playable Featured Games Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-        <!-- FEATURED CARD 1: EXPLODING KITTENS -->
-        <article class="group relative bg-gradient-to-br from-rose-950/95 via-slate-900 to-slate-950 border-2 border-rose-500/50 hover:border-rose-400 rounded-3xl p-5 sm:p-6 shadow-2xl flex flex-col justify-between gap-5 transition-all duration-200">
-          <div class="space-y-4">
-            <!-- Top Badges & Custom SVG Artwork -->
-            <div class="flex items-start justify-between gap-3">
-              <div class="space-y-1.5">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="px-2.5 py-0.5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black uppercase tracking-wider shadow">
-                    ● Playable Now
-                  </span>
-                  <span class="px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/30 text-rose-200 text-[10px] font-bold">
-                    2–4 Players
-                  </span>
-                  <span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 text-[10px] font-bold">
-                    ⏱ 10–15m
-                  </span>
-                </div>
-                <h3 class="text-2xl font-black text-white tracking-tight">Exploding Kittens</h3>
-                <p class="text-xs font-bold text-rose-300 uppercase tracking-wider">Party Strategy • Russian Roulette</p>
-              </div>
-
-              <!-- Custom SVG Feline Bomb Emblem -->
-              <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-rose-600 to-amber-600 p-2.5 border-2 border-amber-300/80 shadow-lg shrink-0 flex items-center justify-center transform group-hover:scale-105 transition">
-                <svg viewBox="0 0 64 64" class="w-full h-full drop-shadow" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M42 14C46 10 52 10 55 14" stroke="#FDE047" stroke-width="3.5" stroke-linecap="round"/>
-                  <circle cx="56" cy="14" r="3.5" fill="#FEF08A"/>
-                  <circle cx="30" cy="38" r="19" fill="#1E1B18" stroke="#FCA5A5" stroke-width="2.5"/>
-                  <path d="M16 24L13 13L24 19Z" fill="#1E1B18" stroke="#FCA5A5" stroke-width="2"/>
-                  <path d="M44 24L47 13L36 19Z" fill="#1E1B18" stroke="#FCA5A5" stroke-width="2"/>
-                  <circle cx="24" cy="36" r="2.8" fill="#FACC15"/>
-                  <circle cx="36" cy="36" r="2.8" fill="#FACC15"/>
-                  <path d="M27 42L30 45L33 42" stroke="#FB7185" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-              </div>
-            </div>
-
-            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Russian-roulette card strategy! Draw cards without exploding, survive with <strong class="text-emerald-300">Defuse</strong>, peek into the future, stack <strong class="text-amber-300">Attacks</strong>, steal with Cat pairs, and interrupt friends live with <strong class="text-rose-300">NOPE!</strong>
-            </p>
-
-            <!-- Feature Highlight Pills -->
-            <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold">
-              <span class="px-2.5 py-1 rounded-lg bg-black/40 border border-rose-500/30 text-rose-200">🛑 Live 4s NOPE! Interrupts</span>
-              <span class="px-2.5 py-1 rounded-lg bg-black/40 border border-white/10 text-amber-200">🔮 3D See the Future Flips</span>
-              <span class="px-2.5 py-1 rounded-lg bg-black/40 border border-white/10 text-sky-200">🌮 2x &amp; 3x Cat Steal Combos</span>
-            </div>
-          </div>
-
-          <!-- Action Buttons -->
-          <div class="flex flex-wrap items-center gap-2.5 pt-2 border-t border-rose-500/20">
-            <button
-              data-showcase-solo="ek"
-              class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-rose-600 to-orange-600 hover:from-rose-500 hover:to-orange-500 text-white font-black text-xs sm:text-sm shadow-lg transition transform active:scale-98"
-            >
-              ▶ Play Solo vs Bots
-            </button>
-            <button
-              data-showcase-rules="ek"
-              class="py-2.5 px-3.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-xs sm:text-sm transition"
-            >
-              📖 Rules &amp; Cards
-            </button>
-          </div>
-        </article>
-
-        <!-- FEATURED CARD 2: UNO CLASSIC -->
-        <article class="group relative bg-gradient-to-br from-emerald-950/95 via-slate-900 to-slate-950 border-2 border-emerald-500/50 hover:border-emerald-400 rounded-3xl p-5 sm:p-6 shadow-2xl flex flex-col justify-between gap-5 transition-all duration-200">
-          <div class="space-y-4">
-            <!-- Top Badges & Custom SVG Artwork -->
-            <div class="flex items-start justify-between gap-3">
-              <div class="space-y-1.5">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="px-2.5 py-0.5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black uppercase tracking-wider shadow">
-                    ● Playable Now
-                  </span>
-                  <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-[10px] font-bold">
-                    2–4 Players
-                  </span>
-                  <span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 text-[10px] font-bold">
-                    ⏱ 10–20m
-                  </span>
-                </div>
-                <h3 class="text-2xl font-black text-white tracking-tight">UNO Classic</h3>
-                <p class="text-xs font-bold text-emerald-300 uppercase tracking-wider">Color &amp; Number Matching • 108 Cards</p>
-              </div>
-
-              <!-- Custom SVG 4-Color Card Fan Emblem -->
-              <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-800 p-2 border-2 border-amber-300/80 shadow-lg shrink-0 flex items-center justify-center transform group-hover:scale-105 transition">
-                <svg viewBox="0 0 64 64" class="w-full h-full drop-shadow" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <rect x="10" y="14" width="22" height="32" rx="4" transform="rotate(-16 10 14)" fill="#EF4444" stroke="#FFFFFF" stroke-width="2"/>
-                  <rect x="21" y="11" width="22" height="32" rx="4" fill="#FACC15" stroke="#FFFFFF" stroke-width="2"/>
-                  <rect x="32" y="14" width="22" height="32" rx="4" transform="rotate(16 32 14)" fill="#3B82F6" stroke="#FFFFFF" stroke-width="2"/>
-                  <ellipse cx="32" cy="29" rx="11" ry="7" transform="rotate(-24 32 29)" fill="#16A34A" stroke="#FFFFFF" stroke-width="1.8"/>
-                </svg>
-              </div>
-            </div>
-
-            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Race to empty your hand! Match colors or symbols across the full <strong class="text-emerald-300">108-card deck</strong>, unleash <strong class="text-amber-300">Skip, Reverse, +2, and Wild +4</strong> combos, and catch opponents who forget to shout <strong class="text-rose-300">UNO!</strong>
-            </p>
-
-            <!-- Feature Highlight Pills -->
-            <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold">
-              <span class="px-2.5 py-1 rounded-lg bg-black/40 border border-white/10 text-amber-200">🔥 UNO Call &amp; Catch Penalty</span>
-              <span class="px-2.5 py-1 rounded-lg bg-black/40 border border-white/10 text-sky-200">🌈 Interactive Wild Picker</span>
-              <span class="px-2.5 py-1 rounded-lg bg-black/40 border border-white/10 text-emerald-200">🏆 Multi-Round Scoring</span>
-            </div>
-          </div>
-
-          <!-- Action Buttons -->
-          <div class="flex flex-wrap items-center gap-2.5 pt-2 border-t border-emerald-500/20">
-            <button
-              data-showcase-solo="uno"
-              class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-xs sm:text-sm shadow-lg transition transform active:scale-98"
-            >
-              ▶ Play Solo vs Bots
-            </button>
-            <button
-              data-showcase-rules="uno"
-              class="py-2.5 px-3.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-xs sm:text-sm transition"
-            >
-              📖 Rules &amp; Cards
-            </button>
-          </div>
-        </article>
-      </div>
-
-      <!-- Coming Soon / Arcade Expansion Shelf -->
-      <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-black uppercase tracking-wider text-amber-400">🚀 Upcoming Arcade Expansions</span>
-            <span class="text-[11px] text-slate-400 hidden sm:inline">• Built for the same WebRTC room</span>
-          </div>
-          <span class="text-[11px] text-slate-400">Tap a title to preview planned mechanics</span>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <button
-            data-showcase-rules="coup"
-            class="text-left p-3 rounded-xl bg-slate-950/80 hover:bg-slate-800/90 border border-slate-800 hover:border-amber-500/40 transition flex items-center justify-between gap-2"
-          >
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <span class="text-base">🎭</span>
-                <span class="font-extrabold text-xs sm:text-sm text-white truncate">Coup: Bluff &amp; Influence</span>
-              </div>
-              <p class="text-[11px] text-slate-400 truncate mt-0.5">Hidden roles, Duke taxes &amp; bluff challenges</p>
-            </div>
-            <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[10px] font-bold shrink-0">Soon</span>
-          </button>
-
-          <button
-            data-showcase-rules="loveletter"
-            class="text-left p-3 rounded-xl bg-slate-950/80 hover:bg-slate-800/90 border border-slate-800 hover:border-pink-500/40 transition flex items-center justify-between gap-2"
-          >
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <span class="text-base">💌</span>
-                <span class="font-extrabold text-xs sm:text-sm text-white truncate">Love Letter: Royal Court</span>
-              </div>
-              <p class="text-[11px] text-slate-400 truncate mt-0.5">16-card deduction &amp; Guard guesses</p>
-            </div>
-            <span class="px-2 py-0.5 rounded bg-pink-500/15 text-pink-300 text-[10px] font-bold shrink-0">Soon</span>
-          </button>
-
-          <button
-            data-showcase-rules="ludo"
-            class="text-left p-3 rounded-xl bg-slate-950/80 hover:bg-slate-800/90 border border-slate-800 hover:border-sky-500/40 transition flex items-center justify-between gap-2"
-          >
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <span class="text-base">🎲</span>
-                <span class="font-extrabold text-xs sm:text-sm text-white truncate">Ludo Arena Board</span>
-              </div>
-              <p class="text-[11px] text-slate-400 truncate mt-0.5">4-quadrant dice race &amp; safe zones</p>
-            </div>
-            <span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 text-[10px] font-bold shrink-0">Soon</span>
-          </button>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <!-- =========================================================
-       GAME VIEW A: EXPLODING KITTENS
-       ========================================================= -->
-  <div id="ek-game-view" class="hidden min-h-dvh w-full table-felt-ek flex flex-col justify-between p-3 pb-16 sm:p-5 sm:pb-6 select-none">
-    <div id="ek-fx-overlay" class="fixed inset-0 pointer-events-none z-40 opacity-0 transition-opacity duration-300"></div>
-    <!-- Top Bar -->
-    <div class="max-w-5xl mx-auto w-full space-y-2.5">
-      <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/80 border border-white/10 rounded-2xl px-3.5 py-2 backdrop-blur-md shadow-lg">
-        <div class="flex items-center gap-2">
-          <span class="text-lg">💣</span>
-          <span class="font-black text-sm sm:text-base text-white">Exploding Kittens</span>
-          <span id="ek-mode-badge" class="px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[10px] font-extrabold uppercase">
-            Live P2P
+        <button id="btn-dock-party" type="button" class="dock-plaque-btn">
+          <span class="dock-plaque-icon">
+            <svg viewBox="0 0 64 64" class="w-12 h-12" aria-hidden="true">
+              <circle cx="19" cy="24" r="8" fill="#DE574B" stroke="#3B1E0D" stroke-width="3"/>
+              <path d="M8 48c0-8 5-13 11-13s11 5 11 13z" fill="#DE574B" stroke="#3B1E0D" stroke-width="3" stroke-linejoin="round"/>
+              <circle cx="45" cy="24" r="8" fill="#20967B" stroke="#3B1E0D" stroke-width="3"/>
+              <path d="M34 48c0-8 5-13 11-13s11 5 11 13z" fill="#20967B" stroke="#3B1E0D" stroke-width="3" stroke-linejoin="round"/>
+              <circle cx="32" cy="20" r="9.5" fill="#F7C95C" stroke="#3B1E0D" stroke-width="3.2"/>
+              <path d="M18 50c0-9.5 6-15 14-15s14 5.5 14 15z" fill="#F7C95C" stroke="#3B1E0D" stroke-width="3.2" stroke-linejoin="round"/>
+            </svg>
           </span>
-        </div>
-
-        <div id="ek-log-banner" class="text-xs sm:text-sm font-bold text-amber-200 text-center flex-1 min-w-[180px] truncate px-2">
-          Game started!
-        </div>
-
-        <button id="btn-ek-hub" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/10 text-xs font-bold text-slate-200">
-          ← Arcade Hub
+          <span class="dock-plaque-label">Party</span>
         </button>
       </div>
 
-      <!-- Opponents Bar -->
-      <div id="ek-opponents-container" class="grid grid-cols-2 gap-2"></div>
-    </div>
+      <button id="btn-home-play" type="button" class="btn-play-hero">
+        <span class="btn-play-diamond left" aria-hidden="true"></span>
+        <span class="btn-play-dot" aria-hidden="true"></span>
+        <svg viewBox="0 0 24 24" class="w-7 h-7 fill-[#FFE580]" aria-hidden="true">
+          <path d="M6 4.5l14 7.5-14 7.5z" stroke="#0C4437" stroke-width="1.2" stroke-linejoin="round"></path>
+        </svg>
+        <span>Play</span>
+        <span class="btn-play-dot" aria-hidden="true"></span>
+        <span class="btn-play-diamond right" aria-hidden="true"></span>
+      </button>
 
-    <!-- Center Table Play Mat: Turn Status, Live 4s Nope Banner, 3D Draw & Discard Piles -->
-    <div class="max-w-3xl mx-auto w-full my-2 sm:my-3">
-      <div class="table-play-mat flex flex-col items-center gap-3">
-        <div class="relative z-10 flex flex-wrap items-center justify-center gap-2">
-          <div id="ek-turn-pill" class="px-4 py-1.5 rounded-full bg-amber-400 text-slate-950 text-xs sm:text-sm font-black shadow-lg">
-            ⭐ YOUR TURN!
+      <div class="dock-side-group">
+        <button id="btn-dock-rules" type="button" class="dock-plaque-btn">
+          <span class="dock-plaque-icon">
+            <svg viewBox="0 0 64 64" class="w-12 h-12" aria-hidden="true">
+              <path d="M10 16h18c3 0 4 2 4 4v30c-1-2-3-3-6-3H10z" fill="#FFF8E6" stroke="#3B1E0D" stroke-width="3.5" stroke-linejoin="round"/>
+              <path d="M54 16H36c-3 0-4 2-4 4v30c1-2 3-3 6-3h16z" fill="#FFF8E6" stroke="#3B1E0D" stroke-width="3.5" stroke-linejoin="round"/>
+              <rect x="6" y="45" width="52" height="6" rx="2.5" fill="#B82924" stroke="#3B1E0D" stroke-width="3"/>
+              <path d="M16 24h10M16 31h10M16 38h8M38 24h10M38 31h10M38 38h8" stroke="#9A6A42" stroke-width="2.6" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="dock-plaque-label">Rules</span>
+        </button>
+
+        <button id="btn-dock-solo" type="button" class="dock-plaque-btn">
+          <span class="dock-plaque-icon">
+            <svg viewBox="0 0 64 64" class="w-12 h-12" aria-hidden="true">
+              <path d="M16 52c0-11 7-18 16-18s16 7 16 18z" fill="#EBB44D" stroke="#3B1E0D" stroke-width="3.5" stroke-linejoin="round"/>
+              <circle cx="32" cy="21" r="10.5" fill="#F9CF6B" stroke="#3B1E0D" stroke-width="3.5"/>
+              <path d="M26 17c2-3 5-4 8-3" stroke="#FFF8E0" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="dock-plaque-label">Solo</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- =========================================================
+       UNIFIED WARM WASHI-PARCHMENT HUB MODAL (Games / Party / Rules)
+       ========================================================= -->
+  <div id="parchment-hub-modal" class="parchment-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="parchment-hub-title">
+    <div class="parchment-panel parchment-hub-panel">
+      <div class="parchment-header">
+        <button id="btn-close-parchment-hub" type="button" class="corner-circle-btn parchment-back-btn" aria-label="Back to Tabletop">
+          <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 12H5"></path>
+            <path d="M12 19l-7-7 7-7"></path>
+          </svg>
+        </button>
+        <h2 id="parchment-hub-title" class="parchment-title">
+          <span class="title-diamond" aria-hidden="true">✦</span>
+          <span id="parchment-hub-title-text">GAME SHELF</span>
+          <span class="title-diamond" aria-hidden="true">✦</span>
+        </h2>
+      </div>
+
+      <hr class="parchment-divider" />
+
+      <div class="parchment-tabs" role="tablist">
+        <button type="button" class="parchment-tab is-active" data-hub-tab="games" role="tab" aria-selected="true">
+          <span class="hidden sm:inline">Tabletop </span>Games
+        </button>
+        <button type="button" class="parchment-tab" data-hub-tab="party" role="tab" aria-selected="false">
+          Party<span class="hidden sm:inline"> Room</span>
+        </button>
+        <button type="button" class="parchment-tab" data-hub-tab="rules" role="tab" aria-selected="false">
+          Rules<span class="hidden sm:inline"> &amp; Guide</span>
+        </button>
+      </div>
+
+      <div class="parchment-body">
+        <!-- TAB 1: COLLECTIBLE GAME SHELF -->
+        <div id="hub-tab-games" data-hub-panel="games">
+          <div class="shelf-grid">
+            <!-- Card 1: Exploding Kittens -->
+            <article class="shelf-card is-featured" data-showcase-solo="ek">
+              <span class="shelf-card-tab">2–4P</span>
+              <div class="shelf-card-art"><img src="./assets/shelf/ek.jpg" alt="Exploding Kittens illustration" draggable="false" /></div>
+              <div class="shelf-card-content">
+                <h3 class="shelf-card-title">Exploding Kittens</h3>
+                <p class="shelf-card-desc">Defuse bombs and interrupt friends.</p>
+                <span class="shelf-card-cta is-playable">▶ Play Now</span>
+              </div>
+            </article>
+
+            <!-- Card 2: UNO Classic -->
+            <article class="shelf-card" data-showcase-solo="uno">
+              <span class="shelf-card-tab">2–4P</span>
+              <div class="shelf-card-art"><img src="./assets/shelf/uno.jpg" alt="UNO Classic illustration" draggable="false" /></div>
+              <div class="shelf-card-content">
+                <h3 class="shelf-card-title">UNO Classic</h3>
+                <p class="shelf-card-desc">Stack +2 and +4, call UNO first.</p>
+                <span class="shelf-card-cta is-playable">▶ Play Now</span>
+              </div>
+            </article>
+
+            <!-- Card 3: Coup -->
+            <article class="shelf-card" data-showcase-rules="coup">
+              <span class="shelf-card-tab">SOON</span>
+              <div class="shelf-card-art"><img src="./assets/shelf/coup.jpg" alt="Coup masquerade mask illustration" draggable="false" /></div>
+              <div class="shelf-card-content">
+                <h3 class="shelf-card-title">Coup</h3>
+                <p class="shelf-card-desc">Bluff roles and challenge rivals.</p>
+                <span class="shelf-card-cta is-soon">Coming Soon</span>
+              </div>
+            </article>
+
+            <!-- Card 4: Love Letter -->
+            <article class="shelf-card" data-showcase-rules="loveletter">
+              <span class="shelf-card-tab">SOON</span>
+              <div class="shelf-card-art"><img src="./assets/shelf/loveletter.jpg" alt="Love Letter sealed envelope illustration" draggable="false" /></div>
+              <div class="shelf-card-content">
+                <h3 class="shelf-card-title">Love Letter</h3>
+                <p class="shelf-card-desc">Fast 16-card court deduction.</p>
+                <span class="shelf-card-cta is-soon">Coming Soon</span>
+              </div>
+            </article>
+
+            <!-- Card 5: Ludo Arena (wide banner card on mobile portrait) -->
+            <article class="shelf-card shelf-card-wide-mobile" data-showcase-rules="ludo">
+              <span class="shelf-card-tab">SOON</span>
+              <div class="shelf-card-art"><img src="./assets/shelf/ludo.jpg" alt="Ludo Arena dice and pawns illustration" draggable="false" /></div>
+              <div class="shelf-card-content">
+                <div class="min-w-0">
+                  <h3 class="shelf-card-title">Ludo Arena</h3>
+                  <p class="shelf-card-desc">Classic 4-color dice race.</p>
+                </div>
+                <span class="shelf-card-cta is-soon">Coming Soon</span>
+              </div>
+            </article>
           </div>
-          <div id="ek-turns-remaining-pill" class="px-3 py-1.5 rounded-full bg-slate-950/85 border border-white/15 text-xs font-extrabold text-rose-300">
-            Draw 1 Card to End Turn
-          </div>
+          <p class="shelf-footer-note">Connect once via Party Room and switch games on the same table.</p>
         </div>
 
-        <!-- Live 4-Second Nope / Yup Interrupt Window -->
-        <div id="ek-nope-banner" class="hidden relative z-10 w-full max-w-lg bg-gradient-to-r from-rose-950 via-red-900 to-rose-950 border-2 border-amber-400 rounded-2xl p-3.5 shadow-2xl space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <div class="text-xs sm:text-sm font-black text-white" id="ek-nope-text">
-              Action played! Interrupt with NOPE?
-            </div>
-            <span id="ek-nope-timer" class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black text-xs shrink-0">
-              4.0s
-            </span>
-          </div>
-          <div class="w-full h-1.5 bg-black/50 rounded-full overflow-hidden">
-            <div id="ek-nope-progress" class="h-full bg-amber-400 transition-all duration-100" style="width: 100%"></div>
-          </div>
-          <div class="flex justify-end">
-            <button id="btn-play-nope" class="hidden px-4 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-400 border border-white text-white font-black text-xs shadow-lg animate-bounce">
-              🛑 PLAY NOPE!
-            </button>
-          </div>
-        </div>
+        <!-- TAB 2: PARTY ROOM & MULTIPLAYER LOBBY (100% of existing IDs preserved) -->
+        <div id="hub-tab-party" data-hub-panel="party" class="hidden">
+          <section id="room-setup-section" class="space-y-4">
+            <details class="parch-subcard px-4 py-3 text-sm text-[#4f2c16]">
+              <summary class="font-display font-bold text-[#7c3f14] cursor-pointer select-none flex items-center justify-between gap-2">
+                <span>How to Connect 2–4 Devices</span>
+                <span class="text-[11px] bg-[#e8d5b3] border border-[#c7a97e] px-2.5 py-0.5 rounded-full text-[#4a2511]">Guide</span>
+              </summary>
+              <ol class="mt-2.5 space-y-1.5 list-decimal list-inside text-xs sm:text-sm text-[#57341b] leading-relaxed border-t border-dashed border-[#c7a97e] pt-2.5">
+                <li><strong>Host:</strong> Enter your nickname and tap <strong>Host Party Room</strong> to create a 6-character code, invite link, and scannable QR code.</li>
+                <li><strong>Friends (Players 2–4):</strong> Scan the QR code, open the link, or type the Room Code and tap <strong>Join Party Room</strong>.</li>
+                <li><strong>Play:</strong> Launch <strong>Exploding Kittens</strong> or <strong>UNO Classic</strong>—your room stays connected between matches!</li>
+              </ol>
+            </details>
 
-        <!-- 3D Perspective Draw Deck & Discard Stack -->
-        <div class="table-stage-3d relative z-10">
-          <div class="table-piles-plane">
-            <!-- Stacked 3D Draw Pile -->
-            <div class="flex flex-col items-center gap-2">
-              <div id="ek-deck-wrap" class="deck-3d-wrap">
-                <div class="deck-cast-shadow"></div>
-                <div class="deck-edge-stack"></div>
-                <div class="deck-riffle-left game-card ek-back"></div>
-                <div class="deck-riffle-right game-card ek-back"></div>
+            <!-- Step 1: Name & Mode Selection -->
+            <div id="role-select-card" class="parch-card p-5 space-y-5">
+              <div>
+                <label for="player-name-input" class="block font-display text-xs font-bold uppercase tracking-wider text-[#724b2e] mb-1.5">
+                  Your Player Nickname
+                </label>
+                <input
+                  id="player-name-input"
+                  type="text"
+                  maxlength="16"
+                  placeholder="e.g., Yuki"
+                  class="parch-input text-base"
+                />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <button
-                  id="btn-ek-draw"
-                  class="game-card ek-back deck-top-card flex items-center justify-center cursor-pointer"
-                  title="Draw Card to End Turn"
+                  id="btn-choose-host"
+                  type="button"
+                  class="parch-btn-amber p-4 rounded-2xl text-left flex flex-col justify-between gap-2"
                 >
-                  <div class="card-linen-grain"></div>
-                  <div class="ek-back-frame">
-                    <span class="text-3xl sm:text-4xl drop-shadow">💣</span>
-                    <span class="text-[9px] font-black uppercase tracking-widest text-rose-200 mt-0.5">Draw Deck</span>
-                    <span id="ek-deck-count" class="mt-1 text-xs font-black bg-black/75 border border-rose-300/30 text-amber-300 px-2 py-0.5 rounded-full">
-                      24
-                    </span>
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider bg-[#3b1e0d]/15 px-2 py-0.5 rounded-full w-fit">Player 1</span>
+                  <div>
+                    <div class="text-lg font-bold leading-tight">Host Party Room</div>
+                    <div class="text-xs font-semibold opacity-85 mt-0.5">Invite Players 2–4 &amp; pick games</div>
+                  </div>
+                </button>
+
+                <button
+                  id="btn-choose-guest"
+                  type="button"
+                  class="parch-btn-teal p-4 rounded-2xl text-left flex flex-col justify-between gap-2"
+                >
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider bg-black/20 px-2 py-0.5 rounded-full w-fit">Player 2–4</span>
+                  <div>
+                    <div class="text-lg font-bold leading-tight">Join Party Room</div>
+                    <div class="text-xs font-semibold opacity-90 mt-0.5">Enter a 6-char code or link</div>
+                  </div>
+                </button>
+
+                <button
+                  id="btn-solo-bots"
+                  type="button"
+                  class="parch-btn-sand p-4 rounded-2xl text-left flex flex-col justify-between gap-2"
+                >
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider bg-[#3b1e0d]/10 px-2 py-0.5 rounded-full w-fit">Practice</span>
+                  <div>
+                    <div class="text-lg font-bold leading-tight">Solo vs 2 Bots</div>
+                    <div class="text-xs font-semibold text-[#724b2e] mt-0.5">Play either game immediately</div>
                   </div>
                 </button>
               </div>
-              <span id="ek-bomb-odds" class="text-[11px] font-bold text-rose-300 drop-shadow">Bomb Risk: 12%</span>
             </div>
 
-            <!-- Messy Layered Discard Pile -->
-            <div class="flex flex-col items-center gap-2">
-              <div id="ek-discard-slot" class="discard-stack-3d relative w-24 h-36 sm:w-28 sm:h-40 flex items-center justify-center">
-                <div class="w-24 h-36 sm:w-28 sm:h-40 rounded-2xl border-2 border-dashed border-white/20 flex items-center justify-center text-xs text-slate-400 font-bold">
-                  Discard
+            <!-- Step 2A: HOST PANEL -->
+            <div id="host-panel" class="hidden parch-card p-4 sm:p-5 space-y-5">
+              <div class="flex flex-wrap items-center justify-between gap-3 border-b border-dashed border-[#c9ac82] pb-3">
+                <div>
+                  <span id="host-mode-badge" class="font-display text-xs font-bold uppercase tracking-wider text-[#b46d12]">Host Control Room</span>
+                  <h3 class="font-display text-xl font-bold text-[#3b1e0d]">Room Roster &amp; Game Launch</h3>
+                </div>
+                <button id="btn-host-back" type="button" class="parch-btn-sand px-3 py-1.5 rounded-xl text-xs font-bold">
+                  ← Leave Room
+                </button>
+              </div>
+
+              <!-- Quick-Join Boarding Pass (Hidden in Solo Mode) -->
+              <div id="host-quick-join-card" class="parch-subcard p-4 space-y-3.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="font-display text-xs font-bold uppercase tracking-wider text-[#724b2e]">Instant Party Join</span>
+                  <span id="host-room-status-pill" class="px-2.5 py-0.5 rounded-full bg-[#e8d5b3] border border-[#c7a97e] text-[#4a2511] text-[11px] font-bold">
+                    ◌ Opening Room...
+                  </span>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center gap-4">
+                  <div class="flex-1 w-full space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-3 bg-[#fffdf7] border-2 border-[#c9ac82] rounded-xl px-4 py-2.5">
+                      <div>
+                        <div class="text-[10px] font-bold uppercase tracking-widest text-[#724b2e]">Room Code</div>
+                        <div id="host-room-code-display" class="text-2xl sm:text-3xl font-extrabold font-mono-code tracking-[0.16em] text-[#3b1e0d] select-all">
+                          --- ---
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <button id="btn-copy-room-code" type="button" class="parch-btn-amber px-3 py-2 rounded-lg text-xs">
+                          Copy Code
+                        </button>
+                        <button id="btn-regen-room-code" type="button" class="parch-btn-sand px-2.5 py-2 rounded-lg text-xs" title="Generate a new room code">
+                          ↻ New Code
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="space-y-1">
+                      <label for="host-invite-link-input" class="block text-[10px] font-bold uppercase tracking-wider text-[#724b2e]">
+                        1-Click Invite Link
+                      </label>
+                      <div class="flex flex-wrap sm:flex-nowrap gap-2">
+                        <input
+                          id="host-invite-link-input"
+                          type="text"
+                          readonly
+                          class="parch-input font-mono-code text-xs flex-1 min-w-0 py-2"
+                        />
+                        <button id="btn-copy-invite-link" type="button" class="parch-btn-teal px-3.5 py-2 rounded-lg text-xs shrink-0">
+                          Copy Link
+                        </button>
+                        <button id="btn-share-invite-link" type="button" class="hidden parch-btn-amber px-3 py-2 rounded-lg text-xs shrink-0">
+                          Share
+                        </button>
+                      </div>
+                    </div>
+
+                    <p id="host-room-error" class="hidden text-xs font-bold text-[#8a231c] bg-[#ffe7e2] border border-[#d67a70] rounded-lg px-3 py-2"></p>
+                  </div>
+
+                  <!-- Scannable QR Code Card -->
+                  <div class="flex flex-col items-center gap-1.5 shrink-0">
+                    <div id="host-qr-box" class="w-28 h-28 bg-white border-2 border-[#4a2511] rounded-xl p-1.5 shadow flex items-center justify-center text-center text-[10px] font-bold text-[#724b2e]">
+                      QR Preview
+                    </div>
+                    <span class="font-display text-[10px] font-bold uppercase tracking-wider text-[#724b2e]">Scan to Join</span>
+                  </div>
                 </div>
               </div>
-              <span class="text-[11px] font-bold text-slate-300 drop-shadow">Discard Pile</span>
+
+              <!-- Connected Roster -->
+              <div class="parch-subcard p-3.5">
+                <div class="font-display text-xs font-bold uppercase tracking-wider text-[#724b2e] mb-2.5">Connected Players (2 to 4)</div>
+                <div id="host-roster-list" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+              </div>
+
+              <!-- Legacy Manual Fallback (Collapsed) -->
+              <details id="host-manual-fallback" class="parch-subcard p-3">
+                <summary class="text-xs font-bold text-[#5d371b] hover:text-[#14745e] cursor-pointer select-none flex items-center justify-between gap-2">
+                  <span>Manual WebRTC Fallback (Copy-Paste Codes)</span>
+                  <span class="text-[10px] bg-[#e8d5b3] px-2 py-0.5 rounded-full text-[#4a2511]">Toggle</span>
+                </summary>
+                <div id="guest-slots-wrapper" class="space-y-2 mt-3 pt-3 border-t border-dashed border-[#c9ac82]">
+                  <div class="text-[11px] text-[#724b2e]">Use direct SDP copy-paste seats if a strict firewall blocks signaling.</div>
+                  <div id="guest-slots-container" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+                </div>
+              </details>
+
+              <!-- Game Launchers -->
+              <div class="space-y-3 pt-2 border-t border-dashed border-[#c9ac82]">
+                <div>
+                  <h4 class="font-display text-base font-bold text-[#3b1e0d]">Choose a Game to Launch</h4>
+                  <p id="host-start-hint" class="text-xs text-[#724b2e]">
+                    Connect at least <strong>1 Guest (Player 2)</strong> to launch a multiplayer match.
+                  </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div class="parch-card p-3.5 flex items-center gap-3">
+                    <img src="./assets/shelf/ek.jpg" alt="" class="w-16 h-16 rounded-xl object-cover border border-[#d4bc96] shrink-0" draggable="false" />
+                    <div class="flex-1 min-w-0 space-y-2">
+                      <div>
+                        <div class="font-display text-base font-bold text-[#3b1e0d] leading-tight">Exploding Kittens</div>
+                        <div class="text-[11px] text-[#724b2e]">Defuse, steal &amp; live NOPE!</div>
+                      </div>
+                      <button id="btn-launch-ek" type="button" disabled class="parch-btn-crimson w-full py-2 rounded-xl text-xs">
+                        Launch Exploding Kittens →
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="parch-card p-3.5 flex items-center gap-3">
+                    <img src="./assets/shelf/uno.jpg" alt="" class="w-16 h-16 rounded-xl object-cover border border-[#d4bc96] shrink-0" draggable="false" />
+                    <div class="flex-1 min-w-0 space-y-2">
+                      <div>
+                        <div class="font-display text-base font-bold text-[#3b1e0d] leading-tight">UNO Classic</div>
+                        <div class="text-[11px] text-[#724b2e]">House rules +2 / +4 stacking</div>
+                      </div>
+                      <button id="btn-launch-uno" type="button" disabled class="parch-btn-teal w-full py-2 rounded-xl text-xs">
+                        Launch UNO Classic →
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 2B: GUEST PANEL -->
+            <div id="guest-panel" class="hidden parch-card p-4 sm:p-5 space-y-4">
+              <div class="flex items-center justify-between border-b border-dashed border-[#c9ac82] pb-3">
+                <div>
+                  <span class="font-display text-xs font-bold uppercase tracking-wider text-[#14745e]">Join Party</span>
+                  <h3 class="font-display text-xl font-bold text-[#3b1e0d]">Join Host's Arcade Room</h3>
+                </div>
+                <button id="btn-guest-back" type="button" class="parch-btn-sand px-3 py-1.5 rounded-xl text-xs font-bold">
+                  ← Leave Room
+                </button>
+              </div>
+
+              <div id="guest-invite-banner" class="hidden bg-[#e0f2ec] border-2 border-[#14745e] rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold text-[#0e5242] flex items-center gap-2">
+                <span id="guest-invite-banner-text">Invited to Room — enter your nickname and tap Join!</span>
+              </div>
+
+              <div id="guest-quick-join-box" class="parch-subcard p-4 space-y-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="guest-name-input" class="block font-display text-[11px] font-bold uppercase tracking-wider text-[#724b2e] mb-1">
+                      Your Nickname
+                    </label>
+                    <input
+                      id="guest-name-input"
+                      type="text"
+                      maxlength="16"
+                      placeholder="e.g., Kenji"
+                      class="parch-input"
+                    />
+                  </div>
+
+                  <div>
+                    <label for="guest-room-code-input" class="block font-display text-[11px] font-bold uppercase tracking-wider text-[#724b2e] mb-1">
+                      6-Character Room Code
+                    </label>
+                    <input
+                      id="guest-room-code-input"
+                      type="text"
+                      maxlength="7"
+                      placeholder="K7M-9P2"
+                      autocomplete="off"
+                      autocapitalize="characters"
+                      spellcheck="false"
+                      class="parch-input font-mono-code font-extrabold tracking-[0.18em] uppercase text-center text-lg"
+                    />
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <button id="btn-join-room-code" type="button" class="parch-btn-teal flex-1 sm:flex-none px-6 py-2.5 rounded-xl text-sm">
+                    Join Party Room
+                  </button>
+                  <button id="btn-guest-disconnect" type="button" class="hidden parch-btn-sand px-4 py-2.5 rounded-xl text-xs font-bold">
+                    Disconnect
+                  </button>
+                </div>
+
+                <div id="guest-quick-status" class="hidden rounded-xl border px-3.5 py-2.5 text-xs sm:text-sm font-semibold"></div>
+              </div>
+
+              <details id="guest-manual-fallback" class="parch-subcard p-3">
+                <summary class="text-xs font-bold text-[#5d371b] hover:text-[#14745e] cursor-pointer select-none flex items-center justify-between gap-2">
+                  <span>Manual WebRTC Fallback (Paste Host Code)</span>
+                  <span class="text-[10px] bg-[#e8d5b3] px-2 py-0.5 rounded-full text-[#4a2511]">Toggle</span>
+                </summary>
+                <div class="space-y-3 mt-3 pt-3 border-t border-dashed border-[#c9ac82]">
+                  <div class="space-y-2">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-[#724b2e]">1. Paste Invite Code from Host</label>
+                    <div class="flex gap-2">
+                      <textarea id="guest-offer-input" rows="3" placeholder="Paste the Invite Code shared by Player 1 here..." class="parch-input font-mono-code text-xs"></textarea>
+                      <button id="btn-paste-offer" type="button" class="parch-btn-sand px-3 rounded-xl text-xs shrink-0">Paste</button>
+                    </div>
+                    <button id="btn-generate-answer" type="button" class="parch-btn-amber w-full sm:w-auto px-5 py-2 rounded-xl text-xs">
+                      Create Reply Code
+                    </button>
+                  </div>
+
+                  <div id="guest-answer-box" class="hidden space-y-2 pt-3 border-t border-dashed border-[#c9ac82]">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-[#724b2e]">2. Send this Reply Code back to the Host</label>
+                    <div class="flex gap-2">
+                      <textarea id="guest-answer-output" rows="3" readonly class="parch-input font-mono-code text-xs"></textarea>
+                      <button id="btn-copy-answer" type="button" class="parch-btn-amber px-4 rounded-xl text-xs shrink-0">Copy Reply</button>
+                    </div>
+                    <div id="guest-connection-status" class="flex items-center gap-2 text-xs font-bold text-[#14745e] pt-1">
+                      <span class="w-2.5 h-2.5 rounded-full bg-[#14745e] animate-ping"></span>
+                      <span>Waiting for Host to connect and select a game...</span>
+                    </div>
+                  </div>
+                </div>
+              </details>
+            </div>
+          </section>
+        </div>
+
+        <!-- TAB 3: RULES & GUIDE -->
+        <div id="hub-tab-rules" data-hub-panel="rules" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-center gap-2" id="rules-selector-pills">
+            <button type="button" class="parchment-tab is-active" data-rules-pick="ek">Exploding Kittens</button>
+            <button type="button" class="parchment-tab" data-rules-pick="uno">UNO Classic</button>
+            <button type="button" class="parchment-tab" data-rules-pick="coup">Coup</button>
+            <button type="button" class="parchment-tab" data-rules-pick="loveletter">Love Letter</button>
+            <button type="button" class="parchment-tab" data-rules-pick="ludo">Ludo Arena</button>
+          </div>
+
+          <div class="parch-card p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-[#c9ac82] pb-2.5">
+              <div>
+                <span id="hub-rules-badge" class="inline-block px-2.5 py-0.5 rounded-full bg-[#e0f2ec] border border-[#14745e]/40 text-[#0e5242] text-[10px] font-extrabold uppercase">Playable Now</span>
+                <h3 id="hub-rules-title" class="font-display text-xl font-bold text-[#3b1e0d] mt-1">Exploding Kittens</h3>
+              </div>
+              <button id="btn-hub-rules-play" type="button" class="parch-btn-teal px-4 py-2 rounded-xl text-xs">
+                ▶ Play Now
+              </button>
+            </div>
+            <div id="hub-rules-body" class="space-y-3 text-sm text-[#4a2511] leading-relaxed"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       GAME VIEW A: EXPLODING KITTENS (Shared Sunlit Wood Arena)
+       ========================================================= -->
+  <div id="ek-game-view" class="hidden arena-view table-felt-ek">
+    <div id="ek-fx-overlay" class="fixed inset-0 pointer-events-none z-40 opacity-0 transition-opacity duration-300"></div>
+
+    <!-- Ambient Tabletop Props (Arena layout) -->
+    <div class="table-props-layer" aria-hidden="true">
+      <img src="./assets/prop-teacup.png" alt="" class="table-prop prop-teacup-arena" draggable="false" />
+      <img src="./assets/prop-cloth.png" alt="" class="table-prop prop-cloth-arena" draggable="false" />
+      <img src="./assets/prop-chips.png" alt="" class="table-prop prop-chips-arena" draggable="false" />
+    </div>
+
+    <!-- Back Button (Top-left beside global ⚙ button) -->
+    <button id="btn-ek-hub" type="button" class="corner-circle-btn arena-top-back-btn" title="Back to Arcade Hub" aria-label="Back to Hub">
+      <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 12H5"></path>
+        <path d="M12 19l-7-7 7-7"></path>
+      </svg>
+    </button>
+
+    <!-- Top Zone: Swallowtail Ribbon + Opponents -->
+    <div class="arena-top-zone">
+      <div class="parchment-ribbon-wrap">
+        <div id="ek-turn-pill" class="parchment-ribbon is-my-turn">Your Turn · Draw 1 Card</div>
+        <div class="flex flex-wrap items-center justify-center gap-1.5">
+          <span id="ek-turns-remaining-pill" class="arena-log-whisper">Draw 1 Card to End Turn</span>
+          <span id="ek-mode-badge" class="arena-log-whisper">Solo vs Bots</span>
+        </div>
+        <div id="ek-log-banner" class="arena-log-whisper">Exploding Kittens started!</div>
+      </div>
+
+      <!-- Opponents Seated as Compact Coasters Over Bare Wood -->
+      <div id="ek-opponents-container" class="opp-seats-grid"></div>
+    </div>
+
+    <!-- Center Zone: Linen Runner + Draw/Discard + Crimson Brass NOPE! Button -->
+    <div class="arena-center-zone">
+      <!-- Live 4s Nope / Yup Countdown Strip -->
+      <div id="ek-nope-banner" class="hidden parchment-alert-strip space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="font-display text-xs sm:text-sm font-bold text-[#3b1e0d]" id="ek-nope-text">
+            Action played! Interrupt with NOPE?
+          </div>
+          <span id="ek-nope-timer" class="px-2 py-0.5 rounded-full bg-[#b82924] text-[#fffaf0] font-display font-bold text-xs shrink-0">
+            4.0s
+          </span>
+        </div>
+        <div class="w-full h-2 bg-[#e8d5b3] border border-[#b4916a] rounded-full overflow-hidden">
+          <div id="ek-nope-progress" class="h-full bg-[#b82924] transition-all duration-100" style="width: 100%"></div>
+        </div>
+      </div>
+
+      <div class="arena-mat-row">
+        <div class="hidden sm:block w-[92px] shrink-0" aria-hidden="true"></div>
+        <!-- Woven Cream & Terracotta Linen Center Mat -->
+        <div class="parlor-linen-mat">
+          <div class="linen-mat-inner-stripes" aria-hidden="true"></div>
+          <div class="table-stage-3d">
+            <div class="table-piles-plane">
+              <!-- 3D Stacked Draw Deck -->
+              <div class="flex flex-col items-center gap-2.5">
+                <div id="ek-deck-wrap" class="deck-3d-wrap">
+                  <div class="deck-cast-shadow"></div>
+                  <div class="deck-edge-stack"></div>
+                  <div class="deck-riffle-left game-card ek-back"></div>
+                  <div class="deck-riffle-right game-card ek-back"></div>
+                  <button
+                    id="btn-ek-draw"
+                    type="button"
+                    class="game-card ek-back deck-top-card flex items-center justify-center cursor-pointer"
+                    title="Draw Card to End Turn"
+                  >
+                    <div class="card-linen-grain"></div>
+                    <div class="ek-back-frame">
+                      <span class="ek-back-wordmark ek-back-wordmark-lg">Exploding<br />Kittens</span>
+                      <svg viewBox="0 0 36 22" class="w-7 h-5 mt-1 opacity-90" fill="#F7C95C" aria-hidden="true">
+                        <path d="M4 18c0-6 5-10 14-10s14 4 14 10H4z"></path>
+                        <path d="M9 11L7 3l7 5zM27 11l2-8-7 5z"></path>
+                      </svg>
+                    </div>
+                  </button>
+                  <span id="ek-deck-count" class="deck-count-tag">24</span>
+                </div>
+                <span id="ek-bomb-odds" class="mat-caption-pill">Bomb Risk: 12%</span>
+              </div>
+
+              <!-- Messy Layered Discard Pile -->
+              <div class="flex flex-col items-center gap-2.5">
+                <div id="ek-discard-slot" class="discard-stack-3d relative card-size-pile flex items-center justify-center">
+                  <div class="card-size-pile rounded-xl border-2 border-dashed border-[#a6835b]/60 bg-[#eae0c9]/50"></div>
+                </div>
+                <span class="mat-caption-pill">Discard</span>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- Cat Combo & Card Play Controls -->
-        <div id="ek-combo-bar" class="hidden relative z-10 flex flex-wrap items-center justify-center gap-2 bg-slate-950/90 border border-amber-500/40 rounded-2xl px-4 py-2 shadow-xl">
-          <span id="ek-selected-label" class="text-xs font-bold text-amber-200">1 card selected</span>
-          <button id="btn-ek-play-selected" class="px-4 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shadow">
-            Play Card
+        <!-- Physical Crimson & Brass NOPE! Button -->
+        <div class="table-dome-wrap">
+          <button id="btn-play-nope" type="button" class="table-dome-btn is-nope-idle" disabled aria-label="Play Nope Interrupt">
+            NOPE!
           </button>
-          <button id="btn-ek-clear-selected" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs">
-            Clear
-          </button>
+          <span id="ek-nope-dome-sub" class="dome-sub-label">Interrupt</span>
         </div>
+      </div>
+
+      <!-- Cat Combo / Card Action Bar -->
+      <div id="ek-combo-bar" class="hidden parch-card px-3.5 py-2 flex flex-wrap items-center justify-center gap-2 shadow-lg">
+        <span id="ek-selected-label" class="font-display text-xs font-bold text-[#3b1e0d]">1 card selected</span>
+        <button id="btn-ek-play-selected" type="button" class="parch-btn-teal px-4 py-1.5 rounded-xl text-xs">
+          Play Card
+        </button>
+        <button id="btn-ek-clear-selected" type="button" class="parch-btn-sand px-3 py-1.5 rounded-xl text-xs">
+          Clear
+        </button>
       </div>
     </div>
 
-    <!-- Local Player Hand Dock -->
-    <div class="hand-dock-tray max-w-5xl mx-auto w-full rounded-2xl p-3 sm:p-4 backdrop-blur-md space-y-1.5">
-      <div class="flex items-center justify-between text-xs px-1">
-        <span id="ek-local-name" class="font-extrabold text-white">You</span>
-        <span id="ek-local-count" class="font-bold text-rose-300">5 Cards</span>
+    <!-- Unboxed Local Player Hand Floating Directly Over Bare Wood -->
+    <div class="arena-hand-zone">
+      <div class="local-hand-tag">
+        <span id="ek-local-name">You</span>
+        <span class="opacity-50">·</span>
+        <span id="ek-local-count">5 Cards</span>
       </div>
-      <div id="ek-local-hand" class="hand-scroll flex items-end justify-start sm:justify-center overflow-x-auto pt-12 pb-6 px-5 min-h-[224px]"></div>
+      <div id="ek-local-hand" class="hand-scroll flex items-end justify-start sm:justify-center pt-10 pb-3 px-4 min-h-[172px] sm:min-h-[208px]"></div>
     </div>
   </div>
 
-  <!-- Exploding Kittens Modals -->
-  <!-- 1. Defuse Bomb Re-insertion Modal -->
-  <div id="ek-defuse-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="bg-slate-900 border-2 border-emerald-400 rounded-3xl p-6 max-w-sm w-full text-center space-y-4 shadow-2xl">
-      <div class="text-4xl">🔧💣</div>
-      <div>
-        <h3 class="text-xl font-black text-white">You Defused the Kitten!</h3>
-        <p class="text-xs text-slate-300 mt-1">Secretly choose where to place the Exploding Kitten back into the Draw Deck:</p>
-      </div>
-      <div class="space-y-2 bg-slate-950 p-4 rounded-2xl border border-slate-800">
-        <div class="flex justify-between text-xs font-black">
-          <span class="text-rose-400">0 = Top (Next Draw!)</span>
-          <span id="ek-defuse-pos-label" class="text-amber-300">Position: 0 (Top)</span>
-          <span class="text-emerald-400">Bottom</span>
+  <!-- =========================================================
+       GAME VIEW B: UNO CLASSIC (Same Unified Sunlit Wood Arena!)
+       ========================================================= -->
+  <div id="uno-game-view" class="hidden arena-view table-felt-uno">
+    <!-- Ambient Tabletop Props (Identical table world!) -->
+    <div class="table-props-layer" aria-hidden="true">
+      <img src="./assets/prop-teacup.png" alt="" class="table-prop prop-teacup-arena" draggable="false" />
+      <img src="./assets/prop-cloth.png" alt="" class="table-prop prop-cloth-arena" draggable="false" />
+      <img src="./assets/prop-chips.png" alt="" class="table-prop prop-chips-arena" draggable="false" />
+    </div>
+
+    <button id="btn-uno-hub" type="button" class="corner-circle-btn arena-top-back-btn" title="Back to Arcade Hub" aria-label="Back to Hub">
+      <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 12H5"></path>
+        <path d="M12 19l-7-7 7-7"></path>
+      </svg>
+    </button>
+
+    <!-- Top Zone -->
+    <div class="arena-top-zone">
+      <div class="parchment-ribbon-wrap">
+        <div id="turn-indicator-pill" class="parchment-ribbon is-my-turn">Your Turn!</div>
+        <div class="flex flex-wrap items-center justify-center gap-1.5">
+          <div class="uno-status-coaster">
+            <span id="active-color-dot" class="w-3 h-3 rounded-full bg-red-500 border border-[#3b1e0d]"></span>
+            <span id="active-color-label">RED</span>
+            <span class="opacity-40">|</span>
+            <span id="direction-label">↻ Clockwise</span>
+          </div>
+          <span id="game-mode-badge" class="arena-log-whisper">House Rules</span>
         </div>
-        <input id="ek-defuse-slider" type="range" min="0" max="10" value="0" class="w-full accent-amber-400 cursor-pointer" />
+        <div id="action-log-banner" class="arena-log-whisper">Game started!</div>
       </div>
-      <button id="btn-confirm-defuse" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm shadow-lg">
+
+      <!-- Opponents Seated as Compact Coasters Over Bare Wood -->
+      <div id="opponents-container" class="opp-seats-grid"></div>
+    </div>
+
+    <!-- Center Zone -->
+    <div class="arena-center-zone">
+      <!-- House Rules Penalty Stack Alert Strip -->
+      <div id="uno-stack-alert-banner" class="hidden parchment-alert-strip flex flex-col sm:flex-row items-center justify-between gap-2">
+        <div class="text-center sm:text-left">
+          <div id="uno-stack-badge" class="font-display text-xs sm:text-sm font-bold text-[#8a231c] uppercase tracking-wide">
+            Stack Active: +2 Cards
+          </div>
+          <div id="uno-stack-subtext" class="text-[11px] font-bold text-[#5a2b17]">
+            Stack another +2 or +4, or accept the penalty!
+          </div>
+        </div>
+        <button id="btn-accept-stack-penalty" type="button" class="hidden parch-btn-crimson px-3.5 py-1.5 rounded-xl text-xs shrink-0">
+          Accept &amp; Draw +2
+        </button>
+      </div>
+
+      <div class="arena-mat-row">
+        <div class="hidden sm:block w-[92px] shrink-0" aria-hidden="true"></div>
+        <!-- Same Woven Cream & Terracotta Linen Center Mat -->
+        <div id="uno-table-mat" class="parlor-linen-mat">
+          <div class="linen-mat-inner-stripes" aria-hidden="true"></div>
+          <div class="table-stage-3d">
+            <div class="table-piles-plane">
+              <div id="uno-orbit-ring" class="uno-direction-ring" aria-hidden="true">
+                <svg class="w-full h-full orbit-cw" viewBox="0 0 240 240" fill="none">
+                  <circle cx="120" cy="120" r="102" stroke="currentColor" stroke-width="2.5" stroke-dasharray="14 10" stroke-linecap="round" opacity="0.7" />
+                  <path d="M120 12 L134 21 L120 28" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.95" />
+                  <path d="M120 228 L106 219 L120 212" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.95" />
+                </svg>
+              </div>
+
+              <!-- 3D Stacked Draw Pile -->
+              <div class="relative z-10 flex flex-col items-center gap-2.5">
+                <div id="uno-deck-wrap" class="deck-3d-wrap">
+                  <div class="deck-cast-shadow"></div>
+                  <div class="deck-edge-stack"></div>
+                  <div class="deck-riffle-left game-card uno-back"></div>
+                  <div class="deck-riffle-right game-card uno-back"></div>
+                  <button
+                    id="btn-draw-pile"
+                    type="button"
+                    class="game-card uno-back deck-top-card flex items-center justify-center cursor-pointer"
+                    title="Draw Card"
+                  >
+                    <div class="card-linen-grain"></div>
+                    <div class="uno-back-frame">
+                      <div class="uno-back-oval"><span class="uno-back-logo text-lg sm:text-xl">UNO</span></div>
+                    </div>
+                  </button>
+                  <span id="deck-count-badge" class="deck-count-tag">108</span>
+                </div>
+                <span id="uno-draw-pile-label" class="mat-caption-pill">Draw Pile</span>
+              </div>
+
+              <!-- Messy Layered Discard Pile -->
+              <div class="relative z-10 flex flex-col items-center gap-2.5">
+                <div id="discard-pile-slot" class="discard-stack-3d relative card-size-pile flex items-center justify-center"></div>
+                <span class="mat-caption-pill">Discard</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Physical Crimson & Brass UNO! Button + Optional Pass Button -->
+        <div class="table-dome-wrap">
+          <button id="btn-call-uno" type="button" class="table-dome-btn" aria-label="Call UNO">
+            UNO!
+          </button>
+          <button id="btn-pass-turn" type="button" class="hidden parch-btn-sand px-3 py-1.5 rounded-xl text-xs whitespace-nowrap">
+            Keep &amp; Pass
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Unboxed Local Player Hand Floating Directly Over Bare Wood -->
+    <div class="arena-hand-zone">
+      <div class="local-hand-tag">
+        <span id="local-player-name">You (Score: 0)</span>
+        <span class="opacity-50">·</span>
+        <span id="local-card-count">7 Cards</span>
+      </div>
+      <div id="local-hand-container" class="hand-scroll flex items-end justify-start sm:justify-center pt-10 pb-3 px-4 min-h-[172px] sm:min-h-[208px]"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       WARM PARCHMENT IN-GAME MODALS
+       ========================================================= -->
+  <!-- 1. Defuse Bomb Re-insertion Modal -->
+  <div id="ek-defuse-modal" class="hidden parchment-backdrop">
+    <div class="parchment-panel max-w-sm p-6 text-center space-y-4">
+      <img src="./assets/cards/ek_defuse.jpg" alt="Defuse" class="w-28 h-24 object-cover rounded-xl mx-auto border-2 border-[#4a2511] shadow" />
+      <div>
+        <h3 class="font-display text-2xl font-bold text-[#3b1e0d]">Kitten Defused!</h3>
+        <p class="text-xs font-semibold text-[#724b2e] mt-1">Secretly choose where to hide the Exploding Kitten back in the deck:</p>
+      </div>
+      <div class="parch-subcard p-4 space-y-2">
+        <div class="flex justify-between text-[11px] font-bold">
+          <span class="text-[#a5241d]">0 = Top</span>
+          <span id="ek-defuse-pos-label" class="text-[#3b1e0d]">Position: 0 (Top)</span>
+          <span class="text-[#14745e]">Bottom</span>
+        </div>
+        <input id="ek-defuse-slider" type="range" min="0" max="10" value="0" class="w-full accent-[#14745e] cursor-pointer" />
+      </div>
+      <button id="btn-confirm-defuse" type="button" class="parch-btn-teal w-full py-3 rounded-xl text-sm">
         Plant Exploding Kitten
       </button>
     </div>
   </div>
 
   <!-- 2. See The Future Modal -->
-  <div id="ek-future-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="bg-slate-900 border-2 border-fuchsia-400 rounded-3xl p-6 max-w-md w-full text-center space-y-4 shadow-2xl">
-      <div class="text-3xl">🔮</div>
+  <div id="ek-future-modal" class="hidden parchment-backdrop">
+    <div class="parchment-panel max-w-md p-6 text-center space-y-4">
       <div>
-        <h3 class="text-lg font-black text-white">See the Future (Top 3 Cards)</h3>
-        <p class="text-xs text-slate-300">Leftmost card will be drawn next.</p>
+        <h3 class="font-display text-2xl font-bold text-[#3b1e0d]">✦ See the Future ✦</h3>
+        <p class="text-xs font-semibold text-[#724b2e] mt-0.5">Leftmost card will be drawn next.</p>
       </div>
       <div id="ek-future-cards" class="flex items-center justify-center gap-3 py-2"></div>
-      <button id="btn-close-future" class="w-full py-2.5 rounded-xl bg-fuchsia-500 hover:bg-fuchsia-400 text-slate-950 font-black text-sm">
+      <button id="btn-close-future" type="button" class="parch-btn-teal w-full py-2.5 rounded-xl text-sm">
         Got It
       </button>
     </div>
   </div>
 
-  <!-- 3. Target Opponent & 3-of-a-kind Card Name Picker Modal -->
-  <div id="ek-target-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-amber-400 rounded-3xl p-6 max-w-sm w-full text-center space-y-4 shadow-2xl">
-      <h3 id="ek-target-title" class="text-lg font-black text-white">Choose a Target Player</h3>
+  <!-- 3. Target Opponent & 3-of-a-Kind Card Demand Modal -->
+  <div id="ek-target-modal" class="hidden parchment-backdrop">
+    <div class="parchment-panel max-w-sm p-6 text-center space-y-4">
+      <h3 id="ek-target-title" class="font-display text-xl font-bold text-[#3b1e0d]">Choose a Target Player</h3>
       <div id="ek-target-buttons" class="space-y-2"></div>
-      <div id="ek-demand-type-box" class="hidden space-y-2 pt-2 border-t border-slate-800">
-        <div class="text-xs font-bold text-amber-300">Select Card Type to Demand:</div>
-        <select id="ek-demand-select" class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs font-bold">
-          <option value="defuse">🔧 Defuse</option>
-          <option value="nope">🛑 Nope!</option>
-          <option value="attack">⚔️ Attack</option>
-          <option value="skip">⏭️ Skip</option>
-          <option value="future">🔮 See the Future</option>
-          <option value="favor">🤝 Favor</option>
-          <option value="shuffle">🔀 Shuffle</option>
+      <div id="ek-demand-type-box" class="hidden space-y-2 pt-2 border-t border-dashed border-[#c9ac82]">
+        <div class="font-display text-xs font-bold text-[#724b2e]">Select Card Type to Demand:</div>
+        <select id="ek-demand-select" class="parch-input text-xs">
+          <option value="defuse">Defuse</option>
+          <option value="nope">Nope!</option>
+          <option value="attack">Attack</option>
+          <option value="skip">Skip</option>
+          <option value="future">See the Future</option>
+          <option value="favor">Favor</option>
+          <option value="shuffle">Shuffle</option>
         </select>
       </div>
-      <button id="btn-cancel-target" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">
+      <button id="btn-cancel-target" type="button" class="parch-btn-sand w-full py-2 rounded-xl text-xs">
         Cancel
       </button>
     </div>
   </div>
 
   <!-- 4. Favor Donation Modal -->
-  <div id="ek-favor-give-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="bg-slate-900 border-2 border-sky-400 rounded-3xl p-6 max-w-md w-full text-center space-y-4 shadow-2xl">
-      <div class="text-3xl">🤝</div>
+  <div id="ek-favor-give-modal" class="hidden parchment-backdrop">
+    <div class="parchment-panel max-w-md p-6 text-center space-y-4">
       <div>
-        <h3 id="ek-favor-title" class="text-lg font-black text-white">Opponent Played Favor!</h3>
-        <p class="text-xs text-slate-300">Tap 1 card from your hand to give away:</p>
+        <h3 id="ek-favor-title" class="font-display text-xl font-bold text-[#3b1e0d]">Opponent Played Favor!</h3>
+        <p class="text-xs font-semibold text-[#724b2e] mt-0.5">Tap 1 card from your hand to hand over:</p>
       </div>
-      <div id="ek-favor-hand-choices" class="flex flex-wrap items-center justify-center gap-2 max-h-60 overflow-y-auto p-1"></div>
+      <div id="ek-favor-hand-choices" class="flex flex-wrap items-center justify-center gap-2.5 max-h-64 overflow-y-auto p-1"></div>
     </div>
   </div>
 
-  <!-- Showcase Rules & Cards Preview Modal -->
-  <div id="showcase-rules-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-3xl p-6 max-w-lg w-full space-y-4 shadow-2xl max-h-[88dvh] flex flex-col">
-      <div class="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
+  <!-- 5. Standalone Rules Modal (kept for full compatibility with existing IDs) -->
+  <div id="showcase-rules-modal" class="hidden parchment-backdrop">
+    <div class="parchment-panel max-w-lg p-5 sm:p-6 space-y-4">
+      <div class="flex items-start justify-between gap-3 border-b border-dashed border-[#c9ac82] pb-3">
         <div>
-          <span id="rules-modal-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-black uppercase">
+          <span id="rules-modal-badge" class="inline-block px-2.5 py-0.5 rounded-full bg-[#e0f2ec] text-[#0e5242] text-[10px] font-extrabold uppercase">
             Playable Now
           </span>
-          <h3 id="rules-modal-title" class="text-xl sm:text-2xl font-black text-white mt-1">Game Rules</h3>
+          <h3 id="rules-modal-title" class="font-display text-xl sm:text-2xl font-bold text-[#3b1e0d] mt-1">Game Rules</h3>
         </div>
-        <button id="btn-close-rules-modal" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">
-          ✕ Close
-        </button>
+        <button id="btn-close-rules-modal" type="button" class="corner-circle-btn shrink-0" aria-label="Close">✕</button>
       </div>
-      <div id="rules-modal-body" class="space-y-3 text-sm text-slate-300 overflow-y-auto pr-1 leading-relaxed"></div>
-      <div class="pt-2 border-t border-slate-800">
-        <button id="btn-rules-quick-play" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm shadow-lg">
+      <div id="rules-modal-body" class="space-y-3 text-sm text-[#4a2511] overflow-y-auto pr-1 leading-relaxed max-h-[58dvh]"></div>
+      <div class="pt-2 border-t border-dashed border-[#c9ac82]">
+        <button id="btn-rules-quick-play" type="button" class="parch-btn-teal w-full py-3 rounded-xl text-sm">
           ▶ Play Solo vs Bots
         </button>
       </div>
     </div>
   </div>
 
-  <!-- =========================================================
-       GAME VIEW B: UNO CLASSIC (HOUSE RULES STACKING)
-       ========================================================= -->
-  <div id="uno-game-view" class="hidden min-h-dvh w-full table-felt-uno flex flex-col justify-between p-3 pb-16 sm:p-5 sm:pb-6 select-none">
-    <!-- Top Bar -->
-    <div class="max-w-5xl mx-auto w-full space-y-2.5">
-      <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/80 border border-white/10 rounded-2xl px-3.5 py-2 backdrop-blur-md shadow-lg">
-        <div class="flex items-center gap-2">
-          <span class="text-lg">🃏</span>
-          <span class="font-black text-sm sm:text-base text-white">UNO Classic</span>
-          <span id="game-mode-badge" class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-extrabold uppercase">
-            House Rules
-          </span>
-        </div>
-
-        <div id="action-log-banner" class="text-xs sm:text-sm font-bold text-amber-200 text-center flex-1 min-w-[180px] truncate px-2">
-          Game started!
-        </div>
-
-        <button id="btn-uno-hub" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/10 text-xs font-bold text-slate-200">
-          ← Arcade Hub
-        </button>
-      </div>
-
-      <!-- Opponents Bar -->
-      <div id="opponents-container" class="grid grid-cols-2 gap-2"></div>
-    </div>
-
-    <!-- Center Table Play Mat: Ambient Glow, Orbit Ring, 3D Draw & Discard Piles -->
-    <div class="max-w-3xl mx-auto w-full my-2 sm:my-3">
-      <div id="uno-table-mat" class="table-play-mat flex flex-col items-center gap-3 overflow-hidden">
-        <div id="uno-ambient-glow" class="uno-ambient-glow"></div>
-
-        <!-- Turn & Direction Pills -->
-        <div class="relative z-10 flex flex-wrap items-center justify-center gap-2">
-          <div id="turn-indicator-pill" class="px-4 py-1.5 rounded-full bg-amber-400 text-slate-950 text-xs sm:text-sm font-black shadow-lg">
-            ⭐ YOUR TURN!
-          </div>
-          <div class="px-3 py-1.5 rounded-full bg-slate-950/85 border border-white/15 flex items-center gap-2 text-xs font-extrabold text-white">
-            <span id="active-color-dot" class="w-3.5 h-3.5 rounded-full bg-red-500 border border-white"></span>
-            <span id="active-color-label">RED</span>
-            <span class="text-slate-500">|</span>
-            <span id="direction-label" class="text-slate-300">↻ Clockwise</span>
-          </div>
-        </div>
-
-        <!-- Pulsing House Rules Penalty Stack Banner -->
-        <div id="uno-stack-alert-banner" class="hidden relative z-10 w-full max-w-lg bg-gradient-to-r from-rose-950 via-red-900 to-rose-950 border-2 border-amber-400 rounded-2xl p-3 shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-2.5 animate-pulse">
-          <div class="text-center sm:text-left">
-            <div id="uno-stack-badge" class="text-xs sm:text-sm font-black text-amber-300 uppercase tracking-wide">
-              ⚠️ STACK ACTIVE: +2 CARDS
-            </div>
-            <div id="uno-stack-subtext" class="text-[11px] font-semibold text-rose-100">
-              Stack another +2 or +4, or accept the penalty!
-            </div>
-          </div>
-          <button
-            id="btn-accept-stack-penalty"
-            class="hidden px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 border border-white/40 text-white font-black text-xs shadow-lg shrink-0 transition active:scale-95"
-          >
-            Accept &amp; Draw +2
-          </button>
-        </div>
-
-        <!-- 3D Perspective Draw Deck & Discard Stack with Orbital Direction Ring -->
-        <div class="table-stage-3d relative z-10">
-          <div class="table-piles-plane">
-            <div id="uno-orbit-ring" class="uno-direction-ring" aria-hidden="true">
-              <svg class="w-full h-full orbit-cw" viewBox="0 0 240 240" fill="none">
-                <circle cx="120" cy="120" r="102" stroke="currentColor" stroke-width="2.5" stroke-dasharray="14 10" stroke-linecap="round" opacity="0.6" />
-                <path d="M120 12 L134 21 L120 28" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.9" />
-                <path d="M120 228 L106 219 L120 212" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.9" />
-              </svg>
-            </div>
-
-            <!-- Stacked 3D Draw Pile -->
-            <div class="relative z-10 flex flex-col items-center gap-2">
-              <div id="uno-deck-wrap" class="deck-3d-wrap">
-                <div class="deck-cast-shadow"></div>
-                <div class="deck-edge-stack"></div>
-                <div class="deck-riffle-left game-card uno-back"></div>
-                <div class="deck-riffle-right game-card uno-back"></div>
-                <button
-                  id="btn-draw-pile"
-                  class="game-card uno-back deck-top-card flex items-center justify-center cursor-pointer"
-                  title="Draw Card"
-                >
-                  <div class="card-linen-grain"></div>
-                  <div class="uno-back-frame">
-                    <div class="uno-back-oval">
-                      <span class="uno-back-logo text-lg sm:text-xl">UNO</span>
-                    </div>
-                  </div>
-                  <span id="deck-count-badge" class="absolute bottom-1.5 right-2 z-10 text-[10px] font-black bg-black/80 border border-white/20 text-white px-1.5 py-0.5 rounded">
-                    108
-                  </span>
-                </button>
-              </div>
-              <span id="uno-draw-pile-label" class="text-[11px] font-bold text-slate-300 drop-shadow">Draw Pile</span>
-            </div>
-
-            <!-- Messy Layered Discard Pile -->
-            <div class="relative z-10 flex flex-col items-center gap-2">
-              <div id="discard-pile-slot" class="discard-stack-3d relative w-24 h-36 sm:w-28 sm:h-40 flex items-center justify-center"></div>
-              <span class="text-[11px] font-bold text-slate-300 drop-shadow">Discard Pile</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Action Buttons (Pass after draw / Call UNO) -->
-        <div class="relative z-10 flex items-center justify-center gap-3">
-          <button
-            id="btn-pass-turn"
-            class="hidden px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/20 text-xs font-extrabold text-white shadow"
-          >
-            Keep Card &amp; Pass Turn
-          </button>
-          <button
-            id="btn-call-uno"
-            class="px-5 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-xs sm:text-sm shadow-lg transition transform active:scale-95"
-          >
-            🔥 CALL UNO!
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Local Player Hand Dock -->
-    <div class="hand-dock-tray max-w-5xl mx-auto w-full rounded-2xl p-3 sm:p-4 backdrop-blur-md space-y-1.5">
-      <div class="flex items-center justify-between text-xs px-1">
-        <span id="local-player-name" class="font-extrabold text-white">You (Score: 0)</span>
-        <span id="local-card-count" class="font-bold text-emerald-300">7 Cards</span>
-      </div>
-      <div id="local-hand-container" class="hand-scroll flex items-end justify-start sm:justify-center overflow-x-auto pt-12 pb-6 px-5 min-h-[208px]"></div>
-    </div>
-  </div>
-
-  <!-- UNO Wild Color Picker Modal -->
-  <div id="color-picker-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-3xl p-6 max-w-xs w-full text-center space-y-4 shadow-2xl">
-      <h3 class="text-lg font-black text-white">Choose Active Color</h3>
+  <!-- 6. UNO Wild Color Picker Modal -->
+  <div id="color-picker-modal" class="hidden parchment-backdrop">
+    <div class="parchment-panel max-w-xs p-6 text-center space-y-4">
+      <h3 class="font-display text-xl font-bold text-[#3b1e0d]">Choose Active Color</h3>
       <div class="grid grid-cols-2 gap-3">
-        <button data-pick-color="red" class="py-5 rounded-2xl bg-red-600 hover:bg-red-500 font-black text-white shadow-lg border-2 border-white/40">RED</button>
-        <button data-pick-color="blue" class="py-5 rounded-2xl bg-blue-600 hover:bg-blue-500 font-black text-white shadow-lg border-2 border-white/40">BLUE</button>
-        <button data-pick-color="yellow" class="py-5 rounded-2xl bg-yellow-400 hover:bg-yellow-300 font-black text-slate-950 shadow-lg border-2 border-white/40">YELLOW</button>
-        <button data-pick-color="green" class="py-5 rounded-2xl bg-green-600 hover:bg-green-500 font-black text-white shadow-lg border-2 border-white/40">GREEN</button>
+        <button type="button" data-pick-color="red" class="py-5 rounded-2xl bg-[#cf2c24] hover:bg-[#e03830] font-display font-bold text-white border-2 border-[#4a2511] shadow-[0_4px_0_#6b1510]">RED</button>
+        <button type="button" data-pick-color="blue" class="py-5 rounded-2xl bg-[#2464d9] hover:bg-[#3273eb] font-display font-bold text-white border-2 border-[#4a2511] shadow-[0_4px_0_#14377a]">BLUE</button>
+        <button type="button" data-pick-color="yellow" class="py-5 rounded-2xl bg-[#f0be22] hover:bg-[#f7cd42] font-display font-bold text-[#3b1e0d] border-2 border-[#4a2511] shadow-[0_4px_0_#8a6507]">YELLOW</button>
+        <button type="button" data-pick-color="green" class="py-5 rounded-2xl bg-[#179148] hover:bg-[#1faa56] font-display font-bold text-white border-2 border-[#4a2511] shadow-[0_4px_0_#0c4f27]">GREEN</button>
       </div>
     </div>
   </div>
 
-  <!-- =========================================================
-       SHARED WINNER / REMATCH / ARCADE HUB MODAL
-       ========================================================= -->
-  <div id="winner-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-amber-500/50 rounded-3xl p-6 sm:p-8 max-w-md w-full text-center space-y-5 shadow-2xl">
-      <div class="text-5xl">🏆</div>
+  <!-- 7. Shared Winner / Rematch / Hub Modal -->
+  <div id="winner-modal" class="hidden parchment-backdrop">
+    <div class="parchment-panel max-w-md p-6 sm:p-7 text-center space-y-4">
+      <div class="mx-auto w-14 h-14 rounded-2xl bg-[#f7dc8d] border-2 border-[#4a2511] flex items-center justify-center shadow">
+        <svg viewBox="0 0 24 24" class="w-8 h-8 fill-[#d88c1e] stroke-[#3b1e0d]" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"></path>
+          <path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3" fill="none"></path>
+        </svg>
+      </div>
       <div>
-        <div class="text-xs font-bold uppercase tracking-widest text-amber-400">Match Complete</div>
-        <h2 id="winner-title" class="text-3xl font-black text-white mt-1">Player Wins!</h2>
-        <p id="winner-subtitle" class="text-sm text-slate-300 mt-1">Victory!</p>
+        <div class="font-display text-xs font-bold uppercase tracking-widest text-[#b46d12]">Match Complete</div>
+        <h2 id="winner-title" class="font-display text-3xl font-bold text-[#3b1e0d] mt-0.5">Player Wins!</h2>
+        <p id="winner-subtitle" class="text-sm font-semibold text-[#724b2e] mt-0.5">Victory!</p>
       </div>
 
-      <div id="scoreboard-list" class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 space-y-2 text-left text-sm"></div>
+      <div id="scoreboard-list" class="parch-subcard p-3.5 space-y-1.5 text-left text-sm"></div>
 
-      <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
-        <button
-          id="btn-play-again"
-          class="flex-1 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm shadow-lg transition"
-        >
+      <div class="flex flex-col sm:flex-row gap-2.5 justify-center pt-1">
+        <button id="btn-play-again" type="button" class="parch-btn-teal flex-1 py-3 rounded-xl text-sm">
           Play Again
         </button>
-        <button
-          id="btn-modal-hub"
-          class="flex-1 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 font-black text-sm shadow-lg transition"
-        >
-          Switch Game (Hub)
+        <button id="btn-modal-hub" type="button" class="parch-btn-sand flex-1 py-3 rounded-xl text-sm">
+          Switch Game
         </button>
       </div>
     </div>
