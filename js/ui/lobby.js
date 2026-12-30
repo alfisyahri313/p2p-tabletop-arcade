@@ -1,14 +1,22 @@
 /**
- * Persistent WebRTC arcade lobby, roster renderer, and view transitions.
+ * Persistent WebRTC arcade lobby (PeerJS Quick-Join + Manual Fallback), roster renderer, and view transitions.
  */
 import { copyTextToClipboard, showToast } from '../core/utils.js';
 import {
   broadcastToGuests,
+  buildInviteUrl,
+  disconnectHostSlot,
+  formatRoomCode,
   getActiveParticipants,
   guestCreateReply,
+  guestDisconnect,
+  guestJoinByRoomCode,
   hostAcceptReply,
+  hostCloseRoom,
   hostGenerateInvite,
-  netState
+  hostStartQuickRoom,
+  netState,
+  normalizeRoomCode
 } from '../core/network.js';
 
 let lobbyCallbacks = {
@@ -16,10 +24,100 @@ let lobbyCallbacks = {
   onCleanupGames: () => {}
 };
 
+let lastQrUrl = '';
+
 export function getSanitizedName(fallback) {
   const input = document.getElementById('player-name-input');
-  const raw = input ? input.value.trim() : '';
+  const guestInput = document.getElementById('guest-name-input');
+  const raw = ((input && input.value.trim()) || (guestInput && guestInput.value.trim()) || '');
   return raw ? raw.slice(0, 16) : fallback;
+}
+
+function clearRoomParamFromUrl() {
+  try {
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('room')) {
+      url.searchParams.delete('room');
+      window.history.replaceState({}, '', url.toString());
+    }
+  } catch (e) {}
+}
+
+function renderQrCode(inviteUrl) {
+  const qrBox = document.getElementById('host-qr-box');
+  if (!qrBox) return;
+  if (!inviteUrl) {
+    lastQrUrl = '';
+    qrBox.textContent = 'QR Preview';
+    return;
+  }
+  if (inviteUrl === lastQrUrl && qrBox.querySelector('svg')) return;
+
+  if (typeof window.qrcode === 'function') {
+    try {
+      const qr = window.qrcode(0, 'M');
+      qr.addData(inviteUrl);
+      qr.make();
+      qrBox.innerHTML = qr.createSvgTag({ scalable: true, margin: 2 });
+      const svg = qrBox.querySelector('svg');
+      if (svg) {
+        svg.classList.add('w-full', 'h-full');
+        svg.setAttribute('role', 'img');
+        svg.setAttribute('aria-label', 'QR code to join room');
+      }
+      lastQrUrl = inviteUrl;
+      return;
+    } catch (e) {
+      console.error('QR generation failed', e);
+    }
+  }
+
+  lastQrUrl = '';
+  qrBox.innerHTML = '<span class="text-[10px] font-bold text-slate-500 leading-tight px-1">QR unavailable offline — share the link or code</span>';
+}
+
+export function renderGuestStatus() {
+  const statusEl = document.getElementById('guest-quick-status');
+  const joinBtn = document.getElementById('btn-join-room-code');
+  const disconnectBtn = document.getElementById('btn-guest-disconnect');
+  const fallbackDetails = document.getElementById('guest-manual-fallback');
+  if (!statusEl || !joinBtn || !disconnectBtn) return;
+
+  const gp = netState.guestPeer;
+
+  if (gp.status === 'idle') {
+    statusEl.classList.add('hidden');
+    joinBtn.disabled = false;
+    joinBtn.textContent = '⚡ Join Party Room';
+    disconnectBtn.classList.add('hidden');
+  } else if (gp.status === 'connecting') {
+    statusEl.className = 'rounded-xl border border-sky-500/40 bg-sky-950/60 text-sky-200 px-3.5 py-2.5 text-xs sm:text-sm font-semibold flex items-center gap-2';
+    statusEl.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-ping shrink-0"></span><span>Connecting to room <strong>${formatRoomCode(gp.roomCode)}</strong>...</span>`;
+    joinBtn.disabled = true;
+    joinBtn.textContent = 'Connecting...';
+    disconnectBtn.classList.remove('hidden');
+  } else if (gp.status === 'connected') {
+    const hostLabel = gp.hostName ? `${gp.hostName}'s Room` : `Room ${formatRoomCode(gp.roomCode)}`;
+    statusEl.className = 'rounded-xl border border-emerald-500/50 bg-emerald-950/70 text-emerald-200 px-3.5 py-2.5 text-xs sm:text-sm font-bold flex items-center gap-2';
+    statusEl.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span><span>Connected to ${hostLabel}! Waiting for Host to launch a game...</span>`;
+    joinBtn.disabled = true;
+    joinBtn.textContent = '● Connected';
+    disconnectBtn.classList.remove('hidden');
+  } else if (gp.status === 'unavailable' || gp.status === 'error') {
+    statusEl.className = 'rounded-xl border border-rose-500/45 bg-rose-950/70 text-rose-200 px-3.5 py-2.5 text-xs sm:text-sm font-semibold';
+    statusEl.textContent = gp.errorMsg || 'Unable to join room.';
+    joinBtn.disabled = false;
+    joinBtn.textContent = '⚡ Join Party Room';
+    disconnectBtn.classList.add('hidden');
+    if (gp.status === 'unavailable' && fallbackDetails) {
+      fallbackDetails.open = true;
+    }
+  } else {
+    statusEl.classList.add('hidden');
+    joinBtn.disabled = false;
+    joinBtn.textContent = '⚡ Join Party Room';
+    disconnectBtn.classList.add('hidden');
+  }
 }
 
 export function returnRoomToHub() {
@@ -57,21 +155,69 @@ export function returnToLobbyView() {
   } else if (netState.mode === 'guest') {
     document.getElementById('role-select-card').classList.add('hidden');
     document.getElementById('guest-panel').classList.remove('hidden');
+    renderGuestStatus();
   }
 }
 
 export function renderHostLobby() {
   const isSolo = netState.mode === 'solo';
   document.getElementById('host-mode-badge').textContent = isSolo ? 'Solo Practice Room' : 'Host Control Room';
-  document.getElementById('guest-slots-wrapper').classList.toggle('hidden', isSolo);
 
+  const quickCard = document.getElementById('host-quick-join-card');
+  const manualFallback = document.getElementById('host-manual-fallback');
+  if (quickCard) quickCard.classList.toggle('hidden', isSolo);
+  if (manualFallback) manualFallback.classList.toggle('hidden', isSolo);
+
+  if (!isSolo) {
+    const { code, status, errorMsg } = netState.room;
+    const formattedCode = code ? formatRoomCode(code) : '--- ---';
+    const inviteUrl = code ? buildInviteUrl(code) : '';
+
+    document.getElementById('host-room-code-display').textContent = formattedCode;
+    document.getElementById('host-invite-link-input').value = inviteUrl;
+    renderQrCode(inviteUrl);
+
+    const shareBtn = document.getElementById('btn-share-invite-link');
+    if (shareBtn) {
+      shareBtn.classList.toggle('hidden', !(typeof navigator.share === 'function' && inviteUrl));
+    }
+
+    const pill = document.getElementById('host-room-status-pill');
+    const errEl = document.getElementById('host-room-error');
+    if (status === 'ready') {
+      pill.textContent = '● Room Live — Ready for Friends';
+      pill.className = 'px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-bold';
+      errEl.classList.add('hidden');
+    } else if (status === 'creating') {
+      pill.textContent = '◌ Opening Room...';
+      pill.className = 'px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[11px] font-bold';
+      errEl.classList.add('hidden');
+    } else if (status === 'unavailable') {
+      pill.textContent = '⚠ Offline — Use Manual Fallback';
+      pill.className = 'px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[11px] font-bold';
+      errEl.textContent = errorMsg || 'Quick-Join signaling is unavailable — use Manual Fallback below.';
+      errEl.classList.remove('hidden');
+      if (manualFallback) manualFallback.open = true;
+    } else if (status === 'error') {
+      pill.textContent = '⚠ Room Error';
+      pill.className = 'px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300 text-[11px] font-bold';
+      errEl.textContent = errorMsg || 'Could not open Quick-Join room.';
+      errEl.classList.remove('hidden');
+    } else {
+      pill.textContent = '◌ Preparing Room...';
+      pill.className = 'px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-600 text-slate-300 text-[11px] font-bold';
+      errEl.classList.add('hidden');
+    }
+  }
+
+  // Roster
   const rosterEl = document.getElementById('host-roster-list');
   let rosterHtml = `
     <div class="p-2.5 rounded-lg bg-emerald-950/70 border border-emerald-500/40 flex items-center gap-2">
-      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
       <div class="truncate">
         <div class="text-xs font-extrabold text-white truncate">${netState.localName}</div>
-        <div class="text-[10px] text-emerald-300 font-semibold">Player 1 (You)</div>
+        <div class="text-[10px] text-emerald-300 font-semibold">Player 1 (Host)</div>
       </div>
     </div>
   `;
@@ -80,7 +226,7 @@ export function renderHostLobby() {
     ['Bot Whiskers', 'Bot Boom'].forEach((bName, i) => {
       rosterHtml += `
         <div class="p-2.5 rounded-lg bg-purple-950/60 border border-purple-500/40 flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-purple-400 shrink-0"></span>
           <div class="truncate">
             <div class="text-xs font-extrabold text-white truncate">${bName}</div>
             <div class="text-[10px] text-purple-300 font-semibold">AI Bot ${i + 1}</div>
@@ -91,20 +237,34 @@ export function renderHostLobby() {
   } else {
     netState.guestSlots.forEach((slot) => {
       const isConn = slot.status === 'connected';
+      const isJoining = slot.status === 'connecting';
+      const dotClass = isConn ? 'bg-emerald-400' : isJoining ? 'bg-sky-400 animate-ping' : 'bg-slate-600';
+      const borderClass = isConn ? 'bg-emerald-950/70 border-emerald-500/40' : isJoining ? 'bg-sky-950/50 border-sky-500/40' : 'bg-slate-900/70 border-slate-800';
+      const kickBtn = isConn
+        ? `<button data-kick-slot="${slot.slotIndex}" class="ml-auto w-6 h-6 rounded-md bg-slate-800/90 hover:bg-rose-600 text-slate-300 hover:text-white text-[10px] font-black shrink-0" title="Remove ${slot.guestName}">✕</button>`
+        : '';
+
       rosterHtml += `
-        <div class="p-2.5 rounded-lg ${isConn ? 'bg-emerald-950/70 border-emerald-500/40' : 'bg-slate-900/70 border-slate-800'} border flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full ${isConn ? 'bg-emerald-400' : 'bg-slate-600'}"></span>
-          <div class="truncate">
-            <div class="text-xs font-extrabold ${isConn ? 'text-white' : 'text-slate-500'} truncate">
-              ${isConn ? slot.guestName : 'Open Seat'}
+        <div class="p-2.5 rounded-lg ${borderClass} border flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full ${dotClass} shrink-0"></span>
+          <div class="min-w-0 truncate">
+            <div class="text-xs font-extrabold ${isConn || isJoining ? 'text-white' : 'text-slate-500'} truncate">
+              ${isConn ? slot.guestName : isJoining ? 'Joining...' : 'Open Seat'}
             </div>
-            <div class="text-[10px] ${isConn ? 'text-emerald-300' : 'text-slate-500'} font-semibold">${slot.label}</div>
+            <div class="text-[10px] ${isConn ? 'text-emerald-300' : isJoining ? 'text-sky-300' : 'text-slate-500'} font-semibold">${slot.label}</div>
           </div>
+          ${kickBtn}
         </div>
       `;
     });
   }
   rosterEl.innerHTML = rosterHtml;
+
+  if (!isSolo) {
+    rosterEl.querySelectorAll('[data-kick-slot]').forEach((btn) => {
+      btn.addEventListener('click', () => disconnectHostSlot(Number(btn.dataset.kickSlot)));
+    });
+  }
 
   const connectedCount = isSolo ? 2 : netState.guestSlots.filter((s) => s.status === 'connected').length;
   const canLaunch = connectedCount >= 1;
@@ -117,11 +277,12 @@ export function renderHostLobby() {
   } else if (canLaunch) {
     hintEl.innerHTML = `<strong class="text-emerald-400">${connectedCount + 1} Players connected!</strong> Choose any game below to launch for the room.`;
   } else {
-    hintEl.innerHTML = `Connect at least <strong class="text-white">1 Guest (Player 2)</strong> above to unlock the Game Library.`;
+    hintEl.innerHTML = `Share your <strong class="text-amber-300">Room Code</strong>, link, or QR code above — once 1 friend joins, you can launch!`;
   }
 
   if (isSolo) return;
 
+  // Render Legacy Manual Fallback Seats
   const slotsContainer = document.getElementById('guest-slots-container');
   slotsContainer.innerHTML = '';
 
@@ -130,6 +291,7 @@ export function renderHostLobby() {
     card.className = 'bg-slate-950/85 border border-slate-800 rounded-xl p-4 flex flex-col justify-between gap-3';
 
     if (slot.status === 'connected') {
+      const modeTag = slot.transport === 'peerjs' ? 'Quick-Join Active' : 'Manual WebRTC Active';
       card.innerHTML = `
         <div class="flex items-center justify-between">
           <span class="text-xs font-black uppercase text-emerald-400">${slot.label}</span>
@@ -137,7 +299,7 @@ export function renderHostLobby() {
         </div>
         <div class="py-3 text-center">
           <div class="text-base font-black text-white">${slot.guestName}</div>
-          <div class="text-xs text-slate-400 mt-1">WebRTC Link Active</div>
+          <div class="text-xs text-slate-400 mt-1">${modeTag}</div>
         </div>
         <button data-reset-slot="${slot.slotIndex}" class="w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">
           Disconnect Seat
@@ -149,7 +311,7 @@ export function renderHostLobby() {
           <span class="text-xs font-black uppercase text-slate-300">${slot.label}</span>
           <span class="text-[10px] font-semibold text-slate-500">Empty</span>
         </div>
-        <p class="text-xs text-slate-400">Generate a WebRTC invite code for ${slot.label}.</p>
+        <p class="text-xs text-slate-400">Generate a manual SDP invite code for ${slot.label}.</p>
         <button
           data-gen-invite="${slot.slotIndex}"
           ${slot.status === 'gathering' ? 'disabled' : ''}
@@ -158,7 +320,7 @@ export function renderHostLobby() {
           ${slot.status === 'gathering' ? 'Gathering ICE...' : 'Generate Invite Code'}
         </button>
       `;
-    } else {
+    } else if (slot.status === 'waiting_answer') {
       card.innerHTML = `
         <div class="flex items-center justify-between">
           <span class="text-xs font-black uppercase text-amber-400">${slot.label}</span>
@@ -181,6 +343,14 @@ export function renderHostLobby() {
           </button>
         </div>
       `;
+    } else {
+      card.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-black uppercase text-sky-400">${slot.label}</span>
+          <span class="text-[10px] font-bold text-sky-300">Connecting...</span>
+        </div>
+        <div class="py-4 text-center text-xs text-slate-300">Establishing P2P link...</div>
+      `;
     }
     slotsContainer.appendChild(card);
   });
@@ -202,20 +372,40 @@ export function renderHostLobby() {
     });
   });
   slotsContainer.querySelectorAll('[data-reset-slot]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const idx = Number(btn.dataset.resetSlot);
-      const s = netState.guestSlots[idx];
-      if (s.pc) try { s.pc.close(); } catch (e) {}
-      s.status = 'empty';
-      s.offerCode = '';
-      s.guestName = '';
-      renderHostLobby();
-    });
+    btn.addEventListener('click', () => disconnectHostSlot(Number(btn.dataset.resetSlot)));
   });
 }
 
 export function initLobbyUI({ onLaunchGame, onCleanupGames }) {
   lobbyCallbacks = { onLaunchGame, onCleanupGames };
+
+  const mainNameInput = document.getElementById('player-name-input');
+  const guestNameInput = document.getElementById('guest-name-input');
+  const guestCodeInput = document.getElementById('guest-room-code-input');
+
+  // Keep nickname inputs synchronized across lobby & quick-join panel
+  if (mainNameInput && guestNameInput) {
+    mainNameInput.addEventListener('input', () => {
+      if (guestNameInput.value !== mainNameInput.value) guestNameInput.value = mainNameInput.value;
+    });
+    guestNameInput.addEventListener('input', () => {
+      if (mainNameInput.value !== guestNameInput.value) mainNameInput.value = guestNameInput.value;
+    });
+  }
+
+  // Format room code cleanly as XXX-XXX while typing
+  if (guestCodeInput) {
+    guestCodeInput.addEventListener('input', () => {
+      guestCodeInput.value = formatRoomCode(guestCodeInput.value);
+    });
+    guestCodeInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        netState.localName = getSanitizedName('Guest');
+        guestJoinByRoomCode(guestCodeInput.value);
+      }
+    });
+  }
 
   document.getElementById('btn-choose-host').addEventListener('click', () => {
     netState.mode = 'host';
@@ -223,14 +413,17 @@ export function initLobbyUI({ onLaunchGame, onCleanupGames }) {
     netState.localName = getSanitizedName('Player 1');
     document.getElementById('role-select-card').classList.add('hidden');
     document.getElementById('host-panel').classList.remove('hidden');
+    hostStartQuickRoom();
     renderHostLobby();
   });
 
   document.getElementById('btn-choose-guest').addEventListener('click', () => {
     netState.mode = 'guest';
     netState.localName = getSanitizedName('Guest');
+    if (guestNameInput && mainNameInput) guestNameInput.value = mainNameInput.value;
     document.getElementById('role-select-card').classList.add('hidden');
     document.getElementById('guest-panel').classList.remove('hidden');
+    renderGuestStatus();
   });
 
   document.getElementById('btn-solo-bots').addEventListener('click', () => {
@@ -243,15 +436,60 @@ export function initLobbyUI({ onLaunchGame, onCleanupGames }) {
   });
 
   document.getElementById('btn-host-back').addEventListener('click', () => {
+    hostCloseRoom();
     document.getElementById('host-panel').classList.add('hidden');
     document.getElementById('role-select-card').classList.remove('hidden');
   });
 
   document.getElementById('btn-guest-back').addEventListener('click', () => {
+    guestDisconnect(true);
+    clearRoomParamFromUrl();
+    const banner = document.getElementById('guest-invite-banner');
+    if (banner) banner.classList.add('hidden');
     document.getElementById('guest-panel').classList.add('hidden');
     document.getElementById('role-select-card').classList.remove('hidden');
   });
 
+  // Host Quick-Join Controls
+  document.getElementById('btn-copy-room-code').addEventListener('click', () => {
+    if (!netState.room.code) return;
+    copyTextToClipboard(formatRoomCode(netState.room.code), `Copied Room Code ${formatRoomCode(netState.room.code)}!`);
+  });
+
+  document.getElementById('btn-regen-room-code').addEventListener('click', () => {
+    hostStartQuickRoom();
+    showToast('Generated a fresh room code.', 'info');
+  });
+
+  document.getElementById('btn-copy-invite-link').addEventListener('click', () => {
+    const url = document.getElementById('host-invite-link-input').value;
+    if (!url) return;
+    copyTextToClipboard(url, 'Invite link copied! Send it to friends.');
+  });
+
+  document.getElementById('btn-share-invite-link').addEventListener('click', async () => {
+    const url = document.getElementById('host-invite-link-input').value;
+    if (!url || typeof navigator.share !== 'function') return;
+    try {
+      await navigator.share({
+        title: 'Join my P2P Tabletop Arcade party!',
+        text: `Join Room ${formatRoomCode(netState.room.code)} for Exploding Kittens & UNO:`,
+        url
+      });
+    } catch (e) {}
+  });
+
+  // Guest Quick-Join Controls
+  document.getElementById('btn-join-room-code').addEventListener('click', () => {
+    netState.localName = getSanitizedName('Guest');
+    guestJoinByRoomCode(guestCodeInput ? guestCodeInput.value : '');
+  });
+
+  document.getElementById('btn-guest-disconnect').addEventListener('click', () => {
+    guestDisconnect(false);
+  });
+
+  // Launch Games from Hub
   document.getElementById('btn-launch-ek').addEventListener('click', () => {
     const participants = getActiveParticipants();
     if (participants.length < 2) return;
@@ -264,6 +502,7 @@ export function initLobbyUI({ onLaunchGame, onCleanupGames }) {
     onLaunchGame('uno', participants);
   });
 
+  // Legacy Manual Fallback Controls
   document.getElementById('btn-paste-offer').addEventListener('click', async () => {
     try {
       if (navigator.clipboard && navigator.clipboard.readText) {
@@ -292,4 +531,26 @@ export function initLobbyUI({ onLaunchGame, onCleanupGames }) {
     const ans = document.getElementById('guest-answer-output').value;
     copyTextToClipboard(ans, 'Reply Code copied! Send it back to the Host.');
   });
+
+  // Auto-open Guest Quick-Join when landing via ?room=CODE invite link or QR code
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const roomParam = normalizeRoomCode(params.get('room') || '');
+    if (roomParam.length === 6) {
+      const formatted = formatRoomCode(roomParam);
+      netState.mode = 'guest';
+      document.getElementById('role-select-card').classList.add('hidden');
+      document.getElementById('guest-panel').classList.remove('hidden');
+
+      const banner = document.getElementById('guest-invite-banner');
+      const bannerText = document.getElementById('guest-invite-banner-text');
+      if (banner && bannerText) {
+        bannerText.textContent = `Invited to Room ${formatted} — enter your nickname and tap Join!`;
+        banner.classList.remove('hidden');
+      }
+      if (guestCodeInput) guestCodeInput.value = formatted;
+      renderGuestStatus();
+      if (guestNameInput) guestNameInput.focus();
+    }
+  } catch (e) {}
 }

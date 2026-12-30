@@ -25,6 +25,7 @@ import {
 import {
   getSanitizedName,
   initLobbyUI,
+  renderGuestStatus,
   renderHostLobby,
   returnRoomToHub,
   returnToLobbyView
@@ -55,6 +56,7 @@ initVisualFX();
 
 registerNetworkHandlers({
   onLobbyChange: () => renderHostLobby(),
+  onGuestStatusChange: () => renderGuestStatus(),
   onReturnToLobby: () => returnToLobbyView(),
   onHostMessage: (fromPlayerId, msg) => {
     if (msg.type === 'HELLO') {

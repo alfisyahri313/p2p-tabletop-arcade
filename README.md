@@ -17,9 +17,9 @@ Serverless WebRTC peer-to-peer tabletop card arcade playable right in the browse
 - Synthesized paper-on-felt Web Audio sound effects (snap, slide, flip, riffle shuffle, rumble).
 
 ## How to Play Multiplayer (2–4 Players)
-1. **Host:** Enter your name, click **Host Arcade Room**, generate an Invite Code for each guest, and share it.
-2. **Guests:** Open the site, enter a name, click **Join Arcade Room**, paste the Invite Code, and send back the generated Reply Code.
-3. **Host:** Paste each Reply Code and click **Connect Player**, then launch Exploding Kittens or UNO Classic. The WebRTC connection stays alive between games.
+1. **Host:** Enter your name and click **Host Arcade Room** to get a 6-character **Room Code** (e.g., `K7M-9P2`), a **1-Click Invite Link**, and a scannable **QR Code**.
+2. **Guests:** Scan the QR code, open the invite link (`?room=CODE`), or enter the 6-character Room Code and tap **Join Party Room** — connects automatically via PeerJS signaling.
+3. **Play:** Launch Exploding Kittens or UNO Classic in the same persistent room. If a strict firewall blocks signaling, expand **Offline / Manual WebRTC Fallback** to use direct copy-paste codes.
 
 ## Project Structure
 ```text
